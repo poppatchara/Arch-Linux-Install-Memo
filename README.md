@@ -12,9 +12,9 @@ Not the best way. Just the way I like.
 | [**Arch Linux Installation Guide**](Arch%20Linux_Installation_Guide.md) ⭐ | **Unified guide** — all decisions in one file; §7 links to each desktop guide |
 | [KDE Plasma](KDE_Plasma.md) 🖥️ | Companion — KDE install (PAM auto-provided since 6.7), apps, KWallet (+ [theming](KDE_Theming.md)) |
 | [Niri + Noctalia v5](Niri_Noctalia_v5.md) 🏔️ | Companion — detailed Niri config, keybinds, greeter reference (Noctalia default, DMS secondary) |
-| [Hyprland + Celestia](Hyprland-Scrolling.md) 🪟 | Companion — Hyprland scrolling layout, Lua config, Celestia shell, SDDM |
-| [Hyprland + Celestia — Native Tiling](Hyprland-Tiling.md) 🪟 | Companion — Hyprland dwindle/master tiling, Lua config, Celestia shell, SDDM |
-| [Hyprland + DMS](Hyprland_DMS.md) 🎨 | Companion — Hyprland 0.55+ Lua + DankMaterialShell (Material 3, matugen theming) |
+| [Hyprland + Caelestia](Hyprland-Scrolling.md) 🪟 | Companion — Hyprland scrolling layout, Lua config, Caelestia shell, SDDM |
+| [Hyprland + Caelestia — Native Tiling](Hyprland-Tiling.md) 🪟 | Companion — Hyprland dwindle/master tiling, Lua config, Caelestia shell, SDDM |
+| [Hyprland + DMS](Hyprland_DMS.md) 🎨 | Companion — Hyprland 0.57 Lua + Dux Shell (DMS) (Material 3, matugen theming) |
 
 ## 🧱 Decision Matrix
 
@@ -22,7 +22,7 @@ Not the best way. Just the way I like.
 |----------|---|---|---|----|
 | **Kernel** | linux-zen | linux-cachyos | linux / linux-lts | |
 | **Repos** | Vanilla Arch | CachyOS | | |
-| **Desktop** | KDE Plasma | Niri + Noctalia | Hyprland + Celestia *(scrolling or tiling)* | Hyprland + DMS 🎨 |
+| **Desktop** | KDE Plasma | Niri + Noctalia | Hyprland + Caelestia *(scrolling or tiling)* | Hyprland + DMS 🎨 |
 | **Bootloader** | GRUB | Limine | | |
 
 All 4 decisions are independent. See the unified guide for detailed walkthrough.
@@ -30,6 +30,19 @@ All 4 decisions are independent. See the unified guide for detailed walkthrough.
 ---
 
 ## 📝 Changelog
+
+### 2026-12-27
+
+- **Noctalia v5 is stable and in `extra` — guide-wide update:** Noctalia graduated from beta at **5.0.1 (2026-09-03)** and is now **5.8.0** in the official `extra` repo (`noctalia`, `noctalia-greeter` 1.7.3 — no AUR needed anymore). `Niri_Noctalia_v5.md`: banner/overview/install step → `sudo pacman -S noctalia` (migration note: remove AUR `noctalia-git` first — it `provides`/`conflicts` `noctalia`), uninstall/footer/resources → pacman, docs URLs `docs.noctalia.dev/v5/…` → `docs.noctalia.dev/noctalia/…` (old paths 404). Greeter: extra 1.7.3 + new setup step `sudo noctalia-greeter-apply-appearance --setup-system`; seat-access note marked verify-on-install.
+- **Niri guide — built-in screenshot editor replaces grim/slurp/satty (Noctalia path):** v5.1+ ships a screenshot region editor with annotations — bind is now `noctalia msg screenshot-region --annotate`; `grim slurp satty` moved to a "DMS path only" line (DMS still uses them); satty window-rule marked DMS-path-only. `xdg-desktop-portal-gnome` added to the core list (niri wiki: required for screencasting).
+- **Niri guide — xwayland-satellite auto-DISPLAY:** niri ≥ 25.08 sets `$DISPLAY` itself and spawns xwayland-satellite on demand — the manual `environment.d/display.conf` + `export DISPLAY=:0` instructions replaced by a "do NOT set DISPLAY manually" note (root-X11/pkexec subsection kept).
+- **Niri guide — DMS path → Dux Shell rename:** DankMaterialShell 2.0 is **Dux Shell** — `dux-shell` (one package, all compositors; `dms-shell-niri`/`-hyprland` gone, `pacman -Syu` swaps), `dux-qt-runtime` replaces quickshell, config `~/.config/dms/`, app id `dev.duxlabs.shell`, Dux Greeter (`dux-greeter-bin` + `dms-greeter install`), `night setTargetTemp`, `dash toggle wallpaper`, `processlist focusOrToggle`, `dms setup binds` replaces the dead AvengeMedia URL, 8 fragments incl. outputs/windowrules, docs → duxlabs.dev.
+- **Niri guide — misc doc updates:** settings bind → `Mod+Shift+Comma` (docs), `noctalia-window-switcher` blur layer rule, `[niri/backdrop]` wallpaper note, `[shell] polkit_agent`, `niri_overview_close_on_launch_enabled`, settings.toml override layer + `noctalia config validate`, notification `layer` default note (5.8 → overlay), niri 26.04 default binds note + Mod+Tab collision note; `niri-qol-git` (gone from AUR) → `biri-git`; nirimod lag/wrapper note.
+- **Hyprland guides — 0.57 Lua-only fixes:** `.conf` support removed in 0.57; `bezier`/`animation` string arrays in `hl.config` → `hl.curve()` + `hl.animation()` (old arrays were silently ignored); `hl.exec` (never existed) → `hl.exec_cmd`; logout bind → `hl.dsp.exit()`; scrolling `follow_focus` bool → int 0–2; DMS guide: rules → table syntax (`hl.window_rule({ match = … })`), `render_power 5 → 4`, media-key binds without `", "` prefix, `hyprctl log` → `hyprctl rollinglog`; 0.57 ships `hyprland-session.target` itself (manual unit now 0.55/0.56-only); Caelestia 2.6.0+ 0.57 note (Lua dots, quickshell-git dep); "Celestia" → "Caelestia" typos.
+- **Hyprland_DMS.md — Dux rename + 0.57:** dux-shell / dux-qt-runtime, Dux Greeter, config paths, `dev.duxlabs.shell`, `dash` target, dux-gop, duxlabs.dev docs.
+- **Main guide — base fixes:** §5.1 re-enables the fallback initramfs for every kernel (mkinitcpio ≥ 40 ships `PRESETS=('default')` only → the Limine `-fallback.img` entry pointed at a missing file); §8.4 Snapper — `grub-btrfs` + `snap-pac` are in `[extra]` now (pacman, not yay); §4.5 HOOKS drops the unused `encrypt` hook; §3.0a CachyOS sed adds the core/extra tier sections (`cachyos-core-v3`, `cachyos-extra-v3`, …); NVIDIA `620.x` (current 620.85.02); `arch-chroot -S` mention.
+- **KDE_Plasma.md — Plasma 6.8 notes:** X11 session removed (Wayland-only), PLM remembers last session per user, kscreenctl + hdrcalibrator, NVIDIA triple buffering — PAM story re-verified against 6.8.4 (unchanged).
+- **Sources:** Noctalia GitHub releases (5.0.1→5.8.0), Hyprland 0.57 release notes, Dux Labs v2-0/v2-1/v2-2 blog, archlinux.org package pages, Arch news Sep–Dec 2026 (no guide-breaking items), niri wiki.
 
 ### 2026-09-08
 
@@ -177,7 +190,7 @@ Huge thanks to the authors/maintainers of these guides and notes that helped sha
 - Arch install walkthrough/reference: <https://github.com/silentz/arch-linux-install-guide>
 - Chroot exit + reboot checklist: <https://gist.github.com/yovko/512326b904d120f3280c163abfbcb787#exit-from-chroot-and-reboot>
 - NVIDIA driver guide: <https://github.com/korvahannu/arch-nvidia-drivers-installation-guide>
-- Noctalia v5 docs: <https://docs.noctalia.dev/v5/>
+- Noctalia v5 docs: <https://docs.noctalia.dev/noctalia/>
 - Niri Arch Wiki: <https://wiki.archlinux.org/title/Niri>
 - CachyOS Niri config patterns: <https://github.com/CachyOS/cachyos-niri-noctalia>
 - [Arch Wiki](https://wiki.archlinux.org/)
@@ -186,4 +199,4 @@ Huge thanks to the authors/maintainers of these guides and notes that helped sha
 
 ---
 
-*Last updated: July 2026*
+*Last updated: December 2026*

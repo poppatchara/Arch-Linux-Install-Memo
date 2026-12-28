@@ -1,11 +1,13 @@
 # KDE Plasma 🖥️
 
 > Companion guide for the main installation guide's **KDE Plasma** path (§7).
-> Pick ONE desktop path — KDE, Niri + Noctalia, or Hyprland + Celestia. Do not mix.
+> Pick ONE desktop path — KDE, Niri + Noctalia, or Hyprland + Caelestia. Do not mix.
 
 ## Overview
 
 Plasma 6.6+ ships `plasma-login-manager` as its native login screen (replaces SDDM). All-in-one desktop: compositor (KWin), shell, apps, integrated — install and stop. *Want the pixie (Pixel UI) login screen instead? See [Alternative login: SDDM + pixie](#alternative-login-sddm--pixie-optional).*
+
+> **Plasma 6.8+ (current 6.8.x):** the **X11 session is removed** — Plasma is Wayland-only now (KWin is a Wayland compositor; `xorg-xwayland` is still required for XWayland apps). `plasma-login-manager` 6.8 **remembers the last-used session per user**, and still has no QML login themes. PAM handling is unchanged (see below). KWin 6.8 enables triple buffering by default on NVIDIA and adds HDR improvements (ICC profile, HLG).
 
 ## Installation
 
@@ -35,7 +37,7 @@ systemctl enable power-profiles-daemon
 
 > - `plasma-nm` — NetworkManager applet (Wi-Fi selection, VPN)
 > - `plasma-pa` — audio volume applet
-> - `kscreen` — monitor hotplug handling
+> - `kscreen` — monitor hotplug handling (6.8 also ships `kscreenctl` + `hdrcalibrator` CLI tools)
 > - `kde-gtk-config breeze-gtk` — makes GTK apps (Firefox, GIMP) match KDE's theme
 > - `power-profiles-daemon` — laptop power modes (balanced/powersave/performance)
 
@@ -49,7 +51,7 @@ systemctl enable power-profiles-daemon
 /usr/lib/pam.d/plasmalogin-greeter   # greeter auth
 ```
 
-Arch's `libpam` (≥ 1.5) reads `/usr/lib/pam.d` as a fallback when no `/etc/pam.d/<service>` exists (verified on pam 1.7.2-2 — search path includes both dirs; `polkit-1` relies on the vendor dir alone and works). So **no manual PAM file is needed** for a stock install — the shipped `plasmalogin` file includes `system-login` (the actual password checker) plus optional `pam_kwallet5.so` / `pam_gnome_keyring.so` hooks.
+Arch's `libpam` (≥ 1.5) reads `/usr/lib/pam.d` as a fallback when no `/etc/pam.d/<service>` exists (verified on pam 1.7.2-2 — search path includes both dirs; `polkit-1` relies on the vendor dir alone and works; re-verified against plasma-login-manager 6.8.4). So **no manual PAM file is needed** for a stock install — the shipped `plasmalogin` file includes `system-login` (the actual password checker) plus optional `pam_kwallet5.so` / `pam_gnome_keyring.so` hooks.
 
 Only create an `/etc/pam.d/plasmalogin` override if you need something the shipped file lacks — e.g. **passwordless login for members of the `nopasswdlogin` group**, or pinning `kwalletd=/usr/bin/ksecretd` explicitly:
 

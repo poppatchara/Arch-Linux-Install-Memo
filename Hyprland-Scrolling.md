@@ -7,7 +7,7 @@ Installing Hyprland (scrolling-tiling Wayland compositor with native **Scrolling
 
 > **Prefer classic tiling?** There's a companion guide — `Hyprland-Tiling.md` — for native dwindle/master tiling with `hjkl` window management.
 >
-> **This guide targets Hyprland 0.55+.** Since 0.55, Hyprland's config language is **Lua** (`hyprland.lua`) — the old hyprlang syntax (`hyprland.conf`) is deprecated. Check your version with `hyprctl version` before following any config examples.
+> **This guide targets Hyprland 0.57+ (Lua-only).** Lua config (`hyprland.lua`) arrived in 0.55; 0.56 deprecated the old hyprlang `hyprland.conf`, and **0.57 removed `.conf` support entirely** — `hyprland.lua` is the only config format. Check your version with `hyprctl version` before following any config examples.
 >
 > **Sources:** [Hyprland wiki](https://wiki.hypr.land/) (crawled 2026-08-11), [Noctalia repo](https://github.com/noctalia-dev/noctalia), [Caelestia shell](https://github.com/caelestia-dots/shell), [AUR `caelestia-shell`](https://aur.archlinux.org/packages/caelestia-shell), [SDDM](https://github.com/sddm/sddm).
 
@@ -226,12 +226,6 @@ hl.config({
   },
   animations = {
     enabled = true,
-    bezier = { "myBezier, 0.05, 0.9, 0.1, 1.0" },
-    animation = {
-      "windows, 1, 6, myBezier",
-      "fade, 1, 6, default",
-      "workspaces, 1, 6, myBezier",
-    },
   },
   input = {
     kb_layout = "us",
@@ -240,12 +234,20 @@ hl.config({
   },
 })
 
+-- Custom curves/animations — 0.57 Lua API: hl.curve() + hl.animation()
+-- (the old `bezier = { "name, x1, y1, x2, y2" }` / `animation = { "leaf, ..." }`
+--  string arrays inside hl.config are silently ignored)
+hl.curve("myBezier", { type = "bezier", points = { {0.05, 0.9}, {0.1, 1.0} } })
+hl.animation({ leaf = "windows",    enabled = true, speed = 6, bezier = "myBezier" })
+hl.animation({ leaf = "fade",       enabled = true, speed = 6, bezier = "default" })
+hl.animation({ leaf = "workspaces", enabled = true, speed = 6, bezier = "myBezier" })
+
 -- Scrolling layout (native, 0.55+)
 hl.config({
   scrolling = {
     direction = "right",           -- new windows appear + scroll to the right
     column_width = 0.5,            -- default column width [0.1-1.0]
-    follow_focus = true,           -- auto-scroll to keep focused window visible
+    follow_focus = 1,              -- 0/1/2 (int since 0.57) — 1: focus may move the tape, clicks always move it
     follow_min_visible = 0.4,      -- min visible fraction before following
     wrap_focus = true,             -- focus l/r wraps at the ends
     wrap_swapcol = true,
@@ -254,7 +256,7 @@ hl.config({
 })
 ```
 
-> **Scrolling layout explained:** windows live on an infinitely growing tape (Niri-style). `direction` controls where new windows appear and which way the layout scrolls. `follow_focus` keeps the focused window in view automatically — hard input (binds/clicks) always follows, `follow_min_visible` only applies to soft input.
+> **Scrolling layout explained:** windows live on an infinitely growing tape (Niri-style). `direction` controls where new windows appear and which way the layout scrolls. **`follow_focus` changed from bool to int in 0.57** — `0` = focus never moves the tape, `1` = focus may move the tape + clicks always move it, `2` = focus may move the tape only. `follow_min_visible` only applies to soft input.
 
 ### 4.2 Keybinds (`keybinds.lua`)
 
@@ -335,7 +337,7 @@ hl.bind("CTRL + Print", hl.dsp.exec_cmd('grim -g "$(slurp -d)" - | wl-copy'))  -
 
 --  System (Niri: Super+Alt+L lock, Mod+Shift+E logout)
 hl.bind(mainMod .. " + ALT + L", hl.dsp.exec_cmd("noctalia msg session lock"))  -- lock (Noctalia)
-hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("hyprctl dispatch exit"))    -- logout / relaunch session
+hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exit())    -- logout / relaunch session
 hl.bind(mainMod .. " + X", hl.dsp.exec_cmd("shutdown now"))                     -- power off
 ```
 
@@ -401,19 +403,17 @@ hl.monitor({ output = "eDP-1", mode = "1920x1080@60", position = "2560x0", scale
 
 ```lua
 -- ~/.config/hypr/animations.lua
-hl.config({
-  animations = {
-    enabled = true,
-    bezier = { "myBezier, 0.05, 0.9, 0.1, 1.0", "linear, 0, 0, 1, 1" },
-    animation = {
-      "windows, 1, 6, myBezier",
-      "windowsOut, 1, 6, default, popin 80%",
-      "fade, 1, 6, default",
-      "workspaces, 1, 6, myBezier",
-      "border, 1, 8, default",
-    },
-  },
-})
+hl.config({ animations = { enabled = true } })
+
+-- Curves + animations are the 0.57 Lua API (string arrays inside hl.config are ignored)
+hl.curve("myBezier", { type = "bezier", points = { {0.05, 0.9}, {0.1, 1.0} } })
+hl.curve("linear",   { type = "bezier", points = { {0, 0}, {1, 1} } })
+
+hl.animation({ leaf = "windows",    enabled = true, speed = 6, bezier = "myBezier" })
+hl.animation({ leaf = "windowsOut", enabled = true, speed = 6, bezier = "default", style = "popin 80%" })
+hl.animation({ leaf = "fade",       enabled = true, speed = 6, bezier = "default" })
+hl.animation({ leaf = "workspaces", enabled = true, speed = 6, bezier = "myBezier" })
+hl.animation({ leaf = "border",     enabled = true, speed = 8, bezier = "default" })
 
 -- Touchpad 3-finger swipe between workspaces (Lua gesture API)
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
@@ -560,7 +560,7 @@ yay -S snappy-switcher
 Autostart the daemon and bind ALT+Tab:
 
 ```lua
-hl.exec("snappy-switcher --daemon")
+hl.exec_cmd("snappy-switcher --daemon")
 hl.bind("ALT + Tab", hl.dsp.exec_cmd("snappy-switcher next --mod alt"))
 ```
 
@@ -672,6 +672,8 @@ hl.exec_cmd("mpvpaper -o 'loop' HDMI-A-1 ~/Videos/twilight-at-mount-fuji.mp4")
 
 [Caelestia](https://github.com/caelestia-dots/shell) is a **Quickshell/QML** desktop shell — the fluid-morphing, Material-3-styled alternative to Noctalia's native C++ rewrite. Config lives at `~/.config/caelestia/shell.json` (create it if absent; omitted options fall back to defaults).
 
+> **Hyprland 0.57 compat:** Caelestia **v2.6.0+** supports Hyprland 0.57 (released 2026-12-13). The Caelestia dots are now **Lua** — `~/.config/caelestia/hypr-vars.lua` + `hypr-user.lua`; old `.conf` dot files must be converted, and you never edit `~/.config/hypr/` directly. Install/update via `caelestia-cli` (`caelestia install` / `caelestia update`) — the legacy `install.fish` is gone. The AUR `caelestia-shell` package depends on **`quickshell-git`** (the tagged quickshell release won't load Caelestia).
+
 ### First start
 
 ```bash
@@ -729,7 +731,7 @@ sudo pacman -S plasma-integration kded
 Add to `~/.config/hypr/keybinds.lua` (or your autostart file):
 
 ```lua
-hl.exec("kded6")   -- KDE daemon (file dialogs, trash, KIO)
+hl.exec_cmd("kded6")   -- KDE daemon (file dialogs, trash, KIO)
 ```
 
 > **Plasma 5 → 6:** Use `kded6` for Plasma 6 (Arch default). For older Plasma 5 systems: `kded5`.

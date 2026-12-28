@@ -1,5 +1,7 @@
 # Hyprland + Noctalia / Caelestia — Native Scrolling 🪟🪽
 
+> 🧭 **Nav:** [← Niri + Noctalia](Niri_Noctalia_v5.md) · [Index](README.md) · [Hyprland + Caelestia (Tiling) →](Hyprland-Tiling.md)
+
 Installing Hyprland (scrolling-tiling Wayland compositor with native **Scrolling Layout**) with a desktop shell on an existing Arch Linux install. Two shell options are offered — pick **one**:
 
 - **Noctalia** (default) — a native C++ desktop shell: bar, launcher, notifications, lock screen, idle, wallpaper, and clipboard all in one.
@@ -668,6 +670,9 @@ hl.exec_cmd("mpvpaper -o 'loop' HDMI-A-1 ~/Videos/twilight-at-mount-fuji.mp4")
 
 ## Caelestia Shell Setup (secondary)
 
+<details>
+<summary>Caelestia Shell Setup (secondary, Quickshell) — click to expand</summary>
+
 > **Alternative path — only if you chose Caelestia over Noctalia.** Skip this entire section otherwise.
 
 [Caelestia](https://github.com/caelestia-dots/shell) is a **Quickshell/QML** desktop shell — the fluid-morphing, Material-3-styled alternative to Noctalia's native C++ rewrite. Config lives at `~/.config/caelestia/shell.json` (create it if absent; omitted options fall back to defaults).
@@ -708,6 +713,8 @@ hl.bind(mainMod .. " + ALT + P", hl.dsp.global("caelestia:picker"))
 - **Shell won't start** — run `caelestia shell -d` and read the error. Quickshell must be the **git** version (`quickshell-git`); the tagged release fails to load Caelestia.
 - **Missing fonts** — Caelestia needs `material-symbols` icons plus a Nerd Font (e.g. `ttf-caskaydia-cove-nerd`).
 - **Customizing** — do **not** edit files installed by the AUR package; clone the repo into `~/.config/quickshell/caelestia` for local tweaks (see the [manual installation](https://github.com/caelestia-dots/shell#manual-installation) section upstream).
+
+</details>
 
 ---
 

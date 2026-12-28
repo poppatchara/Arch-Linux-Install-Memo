@@ -1,5 +1,7 @@
 # Arch Linux Installation Guide 🐧
 
+> 🧭 **Nav:** [← README](README.md) · [Index](README.md) · [KDE Plasma →](KDE_Plasma.md)
+
 Personal notes for rebuilding my daily Arch install: UEFI, single NVMe, Btrfs root.
 Written for SSH remote install — every code block is copy-paste ready.
 Not the best way. Just the way I like.
@@ -59,6 +61,24 @@ Not the best way. Just the way I like.
   - [▸ Secret Storage (all paths)](#-secret-storage-all-paths)
 - [§10 — Flatpak & GUI Apps](#10--flatpak--gui-apps)
 - [Credits](#credits)
+
+---
+
+## ✅ Progress Checklist
+
+Tick these off as you go — GitHub and most Markdown editors render them as checkboxes (VS Code preview lets you click them; links jump to the section):
+
+- [ ] [§0 — Live ISO Prep](#0--live-iso-prep)
+- [ ] [§1 — Partition & Format](#1--partition--format)
+- [ ] [§2 — Btrfs Subvolumes & Mounts](#2--btrfs-subvolumes--mounts)
+- [ ] [§3 — Base Install](#3--base-install)
+- [ ] [§4 — Chroot Configuration](#4--chroot-configuration)
+- [ ] [§5 — Bootloader](#5--bootloader)
+- [ ] [§6 — Services & QoL](#6--services--qol)
+- [ ] [§7 — Reboot](#7--reboot)
+- [ ] [§8 — Post-Install](#8--post-install)
+- [ ] [§9 — Desktop Stack](#9--desktop-stack)
+- [ ] [§10 — Flatpak & GUI Apps](#10--flatpak--gui-apps)
 
 ---
 
@@ -542,6 +562,8 @@ done
 > - `pipewire wireplumber` — modern audio stack (replaces PulseAudio/JACK)
 > - `reflector` — auto-updates pacman mirror list
 
+> ✅ **Verify:** `ls /mnt` — should show `etc/`, `usr/`, `boot/`, `home/` … (the new root). Empty means pacstrap didn't finish — check for errors above.
+
 ### 3.4 Enter chroot
 
 `arch-chroot` switches into the new system — `/mnt` becomes `/`. From here on, we're configuring the installed system, not the live ISO:
@@ -553,6 +575,9 @@ arch-chroot /mnt
 > **Newer option:** `arch-chroot -S /mnt` (arch-install-scripts ≥ 32, now the Arch wiki default) runs the chroot as a transient systemd unit — cleaner session handling. Plain `arch-chroot /mnt` still works exactly the same for everything in this guide.
 
 ### CachyOS Repos (optional)
+
+<details>
+<summary>CachyOS repos (optional, post-chroot) — click to expand</summary>
 
 > Skip if using Vanilla Arch repos. If you enabled the repos on the live ISO ([§3.0a](#30a-optional-enable-cachyos-repos-live-iso)) you've already done the keyring/mirrorlist/pacman.conf steps — **jump straight to the `cachyos-repo.sh` part below** (it also installs the forked pacman + reinstall). For the vanilla-first route, this whole block adds the repos from scratch.
 >
@@ -589,6 +614,8 @@ sudo cachyos-rate-mirrors
 ```
 
 > After this, every package on the system is the CachyOS-optimized version.
+
+</details>
 
 ---
 
@@ -775,6 +802,8 @@ grub-mkconfig -o /boot/grub/grub.cfg
 
 > **Dual-boot (optional):** If you have Windows or another OS on the same disk, install `os-prober` and regenerate: `pacman -S --needed os-prober && echo 'GRUB_DISABLE_OS_PROBER=false' >> /etc/default/grub && grub-mkconfig -o /boot/grub/grub.cfg`
 
+> ✅ **Verify:** `grep -c menuentry /boot/grub/grub.cfg` — should list a menuentry per kernel (usually ≥ 2: main + fallback); the file exists at `/boot/grub/grub.cfg`.
+
 ### ▸ 5.3 Limine
 
 Limine is a simpler, modern bootloader that works via the Limine boot protocol. It reads kernel + initramfs directly from the ESP (FAT32), so we copy artifacts there and generate a `limine.conf`. It reuses the `$root_uuid`, `$resume_uuid`, `$resume_offset`, and `$ucode_img` variables set in §5.1.
@@ -856,6 +885,8 @@ cp -v /boot/initramfs-*.img /boot/limine/
 
 > ⚠️ **Remember:** After any kernel update, you must re-run the §5.1 prep (which rebuilds initramfs) then re-copy the new initramfs to `/boot/limine/`. The Limine hook above only copies its own EFI binary, not kernel artifacts. Consider `limine-mkinitcpio-hook` (AUR) for automation.
 
+> ✅ **Verify:** `ls /boot/limine/` — expect `vmlinuz-*`, `initramfs-*.img`, `initramfs-*-fallback.img` and `limine.conf`; `grep -c '^/' /boot/limine/limine.conf` counts the boot entries (main + fallback).
+
 ---
 
 ## §6 — Services & QoL
@@ -920,6 +951,8 @@ grep '^hosts:' /etc/nsswitch.conf   # verify mdns_minimal is present
 > - `reflector.timer` — weekly mirror list refresh (keeps downloads fast)
 > - `fstrim.timer` — weekly SSD TRIM (maintains performance)
 > - `sshd` — SSH server (we enabled password auth during install; harden in §8.5)
+
+> ✅ **Verify:** `systemctl is-enabled NetworkManager bluetooth iwd reflector.timer sshd fstrim.timer systemd-timesyncd paccache.timer fwupd-refresh.timer power-profiles-daemon avahi-daemon` — every line should say `enabled` (runs fine inside the chroot).
 
 ### 6.3 AUR Helper (yay or paru)
 

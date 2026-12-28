@@ -1,0 +1,234 @@
+#!/usr/bin/env bash
+# guide — interactive helper for the Arch Linux Install Memo.
+#
+#   ./guide            first run: ask the Decision-Matrix questions (init);
+#                      later:  status + next step
+#   ./guide init       (re)ask the 4 Decision-Matrix questions → .guide-profile
+#   ./guide steps      list the main-guide sections with progress
+#   ./guide show <n>   print section §n, filtered to YOUR profile
+#                      (the GRUB/Limine sections and CachyOS bits for the
+#                      other choice are hidden)
+#   ./guide next       print the next not-done section
+#   ./guide done <n>   mark section §n done
+#   ./guide reset      clear progress marks
+#   ./guide check      quick state doctor (UEFI, /mnt, chroot, bootloader,
+#                      services, desktops)
+#
+# Profile + progress live in .guide-profile / .guide-progress (gitignored).
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+GUIDE="$ROOT/Arch Linux_Installation_Guide.md"
+PROFILE="$ROOT/.guide-profile"
+PROGRESS="$ROOT/.guide-progress"
+
+die() { echo "guide: $*" >&2; exit 1; }
+
+# ---------- profile ----------
+
+load_profile() {
+  [ -f "$PROFILE" ] || die "no profile yet — run ./guide init"
+  # shellcheck disable=SC1090
+  . "$PROFILE"
+  : "${KERNEL:=zen}" "${REPOS:=vanilla}" "${DESKTOP:=niri}" "${BOOTLOADER:=grub}"
+}
+
+ask() { # ask VAR "prompt" option...
+  local __var="$1" prompt="$2"; shift 2
+  local -a arr=("$@")
+  local i choice n=${#arr[@]}
+  echo
+  echo "$prompt"
+  for i in "${!arr[@]}"; do echo "  $((i+1))) ${arr[$i]}"; done
+  while :; do
+    read -r -p "choose [1-$n]: " choice || exit 1
+    if [[ "$choice" =~ ^[0-9]+$ ]] && [ "$choice" -ge 1 ] && [ "$choice" -le "$n" ]; then
+      printf -v "$__var" '%s' "${arr[$((choice-1))]}"
+      return 0
+    fi
+    echo "invalid choice: $choice"
+  done
+}
+
+cmd_init() {
+  echo "🧭 Guide profile — one pick per Decision-Matrix row (saved to .guide-profile)"
+  ask KERNEL "Kernel?" zen cachyos linux lts
+  ask REPOS "Repos?" vanilla cachyos
+  ask DESKTOP "Desktop?" kde niri hyprland-scrolling hyprland-tiling hyprland-dms umbriel
+  ask BOOTLOADER "Bootloader?" grub limine
+  {
+    echo "KERNEL=$KERNEL"
+    echo "REPOS=$REPOS"
+    echo "DESKTOP=$DESKTOP"
+    echo "BOOTLOADER=$BOOTLOADER"
+  } > "$PROFILE"
+  echo
+  echo "saved: $PROFILE"
+  echo "next:  ./guide steps   (list sections)  ·  ./guide next  (first step)"
+}
+
+desktop_guide() {
+  case "$DESKTOP" in
+    kde)                echo "KDE_Plasma.md" ;;
+    niri)               echo "Niri_Noctalia_v5.md" ;;
+    hyprland-scrolling) echo "Hyprland-Scrolling.md" ;;
+    hyprland-tiling)    echo "Hyprland-Tiling.md" ;;
+    hyprland-dms)       echo "Hyprland_DMS.md" ;;
+    umbriel)            echo "Umbriel_Noctalia.md" ;;
+    *)                  echo "" ;;
+  esac
+}
+
+# ---------- progress ----------
+
+is_done() { [ -f "$PROGRESS" ] && grep -qx "$1" "$PROGRESS"; }
+
+mark_done() {
+  touch "$PROGRESS"
+  grep -qx "$1" "$PROGRESS" || echo "$1" >> "$PROGRESS"
+}
+
+section_titles() { grep -E '^## §[0-9]+ ' "$GUIDE" | sed 's/^## //'; }
+
+cmd_steps() {
+  echo "Profile: kernel=$KERNEL repos=$REPOS desktop=$DESKTOP bootloader=$BOOTLOADER"
+  echo
+  local line num mark
+  while IFS= read -r line; do
+    num="$(printf '%s' "$line" | sed -E 's/^§([0-9]+).*/\1/')"
+    if is_done "$num"; then mark="x"; else mark=" "; fi
+    printf '  [%s] %s\n' "$mark" "$line"
+  done < <(section_titles)
+  echo
+  echo "show a section: ./guide show <n>   ·   mark done: ./guide done <n>"
+}
+
+cmd_next() {
+  local line num
+  while IFS= read -r line; do
+    num="$(printf '%s' "$line" | sed -E 's/^§([0-9]+).*/\1/')"
+    if ! is_done "$num"; then
+      echo "➡️  next: §${num} — ${line#§* — }"
+      echo "   ./guide show $num"
+      return 0
+    fi
+  done < <(section_titles)
+  echo "🎉 all sections done (./guide reset to start over)"
+}
+
+# ---------- section printer with profile filtering ----------
+
+cmd_show() {
+  local n="${1:-}"
+  [[ "$n" =~ ^[0-9]+$ ]] || die "usage: ./guide show <section number>  (see ./guide steps)"
+  grep -qE "^## §${n} " "$GUIDE" || die "no section §$n in the main guide"
+
+  awk -v n="$n" -v boot="$BOOTLOADER" -v repos="$REPOS" -v kernel="$KERNEL" '
+    BEGIN { insec = 0; fence = 0; skip = 0; cachy_ok = (repos == "cachyos" || kernel == "cachyos") }
+    {
+      if (!fence && $0 ~ /^## /) {
+        if (insec) exit
+        if ($0 ~ ("^## §" n " ")) { insec = 1; print; next }
+        next
+      }
+      if (!insec) next
+      if ($0 ~ /^```/) { fence = !fence; if (!skip) print; next }
+      if (!fence && $0 ~ /^### /) {
+        skip = 0
+        if ($0 ~ /GRUB/ && boot != "grub") skip = 1
+        if ($0 ~ /Limine/ && boot != "limine") skip = 1
+        if ($0 ~ /3\.0a/ && !cachy_ok) skip = 1
+        if ($0 ~ /CachyOS Repos/ && repos != "cachyos") skip = 1
+      }
+      if (!skip) print
+    }
+  ' "$GUIDE"
+
+  if [ "$n" = "9" ]; then
+    echo
+    echo "── your profile: desktop=$DESKTOP → companion guide: $(desktop_guide)"
+  fi
+}
+
+# ---------- state doctor ----------
+
+cmd_check() {
+  local ok="✅" no="❌" info="·"
+  say() { printf '  %s %s\n' "$1" "$2"; }
+
+  echo "🩺 Guide state check"
+  echo
+
+  if [ -d /sys/firmware/efi ]; then say "$ok" "UEFI firmware (EFI vars present)"; else say "$no" "not booted in UEFI mode — this guide targets UEFI"; fi
+
+  local rootfs
+  rootfs="$(findmnt -n -o FSTYPE / 2>/dev/null || echo unknown)"
+  say "$info" "root filesystem: $rootfs"
+
+  if [ -e /run/archiso ] || [ "$rootfs" = "overlay" ]; then say "$info" "live ISO session"; fi
+
+  if findmnt /mnt >/dev/null 2>&1; then
+    say "$ok" "/mnt mounted ($(findmnt -n -o FSTYPE /mnt))"
+  else
+    say "$info" "/mnt not mounted"
+  fi
+
+  if [ -f /mnt/etc/pacman.conf ]; then say "$ok" "/mnt/etc/pacman.conf exists — pacstrap done"; else say "$info" "/mnt/etc/pacman.conf not there yet (pacstrap not run?)"; fi
+
+  if [ "$rootfs" = "btrfs" ] && [ -f /etc/os-release ]; then say "$ok" "chroot / installed system (root = btrfs)"; fi
+
+  # bootloaders
+  [ -f /boot/grub/grub.cfg ] && say "$ok" "GRUB config present (/boot/grub/grub.cfg)" || true
+  [ -f /boot/limine/limine.conf ] && say "$ok" "Limine config present (/boot/limine/limine.conf)" || true
+
+  # systemd units (works offline too)
+  local u good bad
+  for u in NetworkManager sshd reflector.timer fstrim.timer; do
+    if systemctl is-enabled "$u" >/dev/null 2>&1; then say "$ok" "service $u enabled"; else say "$info" "service $u not enabled (yet)"; fi
+  done
+
+  # desktops / display managers
+  local p
+  for p in plasma-desktop niri hyprland umbriel; do
+    if command -v pacman >/dev/null 2>&1 && pacman -Q "$p" >/dev/null 2>&1; then
+      say "$ok" "package installed: $p"
+    fi
+  done
+
+  local d
+  for d in plasma-login-manager sddm greetd; do
+    if systemctl is-enabled "$d" >/dev/null 2>&1; then say "$ok" "display manager enabled: $d"; fi
+  done
+
+  echo
+  echo "This is a coarse check — see the guide's own '✅ Verify' lines for specifics."
+}
+
+cmd_status() {
+  load_profile
+  echo "🧭 guide — kernel=$KERNEL repos=$REPOS desktop=$DESKTOP bootloader=$BOOTLOADER"
+  echo "   companion: $(desktop_guide)"
+  cmd_next
+}
+
+# ---------- dispatch ----------
+
+case "${1:-}" in
+  "" )
+    if [ -f "$PROFILE" ]; then cmd_status; else cmd_init; fi
+    ;;
+  init) cmd_init ;;
+  steps|list) load_profile; cmd_steps ;;
+  show) load_profile; cmd_show "${2:-}" ;;
+  next) load_profile; cmd_next ;;
+  done)
+    load_profile
+    n="${2:-}"; [[ "$n" =~ ^[0-9]+$ ]] || die "usage: ./guide done <section number>"
+    mark_done "$n"
+    echo "§$n marked done ✓"
+    ;;
+  reset) rm -f "$PROGRESS"; echo "progress cleared" ;;
+  check) cmd_check ;;
+  -h|--help|help) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) die "unknown command: $1  (try ./guide --help)" ;;
+esac

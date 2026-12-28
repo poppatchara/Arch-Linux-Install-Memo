@@ -1,5 +1,7 @@
 # Umbriel + Noctalia — Full Noctalia Environment 🪽
 
+> 🧭 **Nav:** [← Hyprland + DMS](Hyprland_DMS.md) · [Index](README.md) · [PCoIP Workaround →](PCoIP_Niri_Workaround.md)
+
 Installing the **full Noctalia desktop**: **Umbriel** (Noctalia's own Wayland compositor) + **Noctalia** shell + **Noctalia Greeter** + **Luciole** file manager, on an existing Arch Linux install. **No Plasma/KWin required** — the whole stack is from the Noctalia project.
 
 > **Companion guide.** Pick ONE desktop path in the main guide's §9. This one is the all-Noctalia stack — compositor, shell, greeter and file manager all from the Noctalia project. The Noctalia shell side (config TOML, greeter options, KDE-app integration) is the same as the Niri path — see `Niri_Noctalia_v5.md` for those sections.

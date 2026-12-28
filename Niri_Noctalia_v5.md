@@ -1,5 +1,7 @@
 # Niri + Noctalia v5 🏔️🪽
 
+> 🧭 **Nav:** [← KDE Theming](KDE_Theming.md) · [Index](README.md) · [Hyprland + Caelestia (Scrolling) →](Hyprland-Scrolling.md)
+
 Installing Niri (scrollable-tiling Wayland compositor) with Noctalia v5 (default) or DMS (secondary) on an existing Arch Linux install. **No Plasma/KWin required** — KDE apps (Dolphin, Kate, Gwenview) run standalone with `kded6` + a Qt platform theme (see [KDE Integration](#kde-integration) / [Qt/KDE App Theming](#qtkde-app-theming) for the two paths).
 
 > **v5 is stable** (v5.0.1 2026-09-03; current 5.8.0). This guide is based on the [official docs](https://docs.noctalia.dev/noctalia/). v5 is a **native C++ rewrite** — completely different from v4 (Quickshell/QML). Package: `noctalia` (official `extra` repo — no AUR needed), binary: `noctalia`, config: TOML under `[shell]`.
@@ -1579,6 +1581,9 @@ If you have NVIDIA (from your existing guide):
 
 ## Troubleshooting
 
+<details>
+<summary>Troubleshooting — click to expand</summary>
+
 ### polkit Authentication Agent
 
 Some applications (grub-customizer, systemsettings, etc.) need a polkit authentication dialog. Without a polkit agent, these apps either fail silently or show a text prompt in the terminal.
@@ -1758,7 +1763,10 @@ sudo pacman -S --noconfirm --needed xorg-xhost
 
 > **Why:** GParted's launcher script already auto-runs `xhost +SI:localuser:root` before `pkexec` so the root process can open `:0` — but that grant silently fails when `xhost` is not installed, leaving the root GUI dead with a display error. With `xorg-xhost` installed the grant happens automatically per launch (no manual `xhost` command needed). Verified on pop_arch 2026-08-31 (GParted 1.8.1 window opened after installing `xorg-xhost`).
 
+</details>
+
 ---
+
 ## DMS Shell Setup (secondary)
 
 > **Alternative path — only if you chose DMS over Noctalia.** Skip this entire section otherwise.

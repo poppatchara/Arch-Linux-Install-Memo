@@ -1,5 +1,7 @@
 # Hyprland + Dux Shell (DMS) 🪟🎨
 
+> 🧭 **Nav:** [← Hyprland + Caelestia (Tiling)](Hyprland-Tiling.md) · [Index](README.md) · [Umbriel + Noctalia →](Umbriel_Noctalia.md)
+
 Installing Hyprland (0.57+, **Lua** config) with **Dux Shell (DMS) 2.2** — a Material 3 desktop shell (formerly DankMaterialShell, renamed at 2.0) — on an existing Arch Linux install. DMS replaces waybar, swaylock, swayidle, mako, fuzzel, polkit, and everything else you'd normally stitch together into a desktop.
 
 > **Pick one shell.** The other Hyprland companions use **Noctalia/Caelestia** (`Hyprland-Tiling.md`, `Hyprland-Scrolling.md`) — DMS is the official `dux-shell` alternative with a Material 3 design and matugen-driven theming. Don't install two shells.

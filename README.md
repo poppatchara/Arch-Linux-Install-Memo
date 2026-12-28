@@ -28,12 +28,27 @@ Not the best way. Just the way I like.
 
 All 4 decisions are independent. See the unified guide for detailed walkthrough.
 
+## 🧭 Interactive helpers
+
+- **`./guide`** — a tiny wizard at the repo root:
+  - `./guide` — first run asks the 4 Decision-Matrix questions (saved to `.guide-profile`, gitignored); afterwards shows your profile + next step
+  - `./guide steps` — list the main-guide §-sections with ✓ progress
+  - `./guide show 3` — print §3 **filtered to your profile** (GRUB/Limine sections and CachyOS blocks for other choices are hidden)
+  - `./guide next` / `./guide done 3` / `./guide reset` — progress tracking
+  - `./guide check` — quick state doctor (UEFI, /mnt, chroot, bootloader, services, desktops)
+- **✅ Progress Checklist** — the main guide has one after the Contents (tick as you go; links jump to the section)
+- **<details> collapsibles** — secondary paths fold away on GitHub/editors (DMS shell, Caelestia shell, SDDM+pixie login, CachyOS repos, troubleshooting)
+- **🧭 Nav bar** — every guide has a Prev/Index/Next line under its title
+- **✅ Verify callouts** — short check commands after key steps (pacstrap, bootloader, services…)
+
 ---
 
 ## 📝 Changelog
 
 ### 2026-12-29
 
+- **Interactive guides (L1):** main guide gains a **✅ Progress Checklist** (tickable task list, links to each §); **Prev/Index/Next nav bar** under every guide title (reading order: guide → KDE → KDE Theming → Niri → Hyprland Scrolling → Tiling → DMS → Umbriel → PCoIP); **`<details>` collapsibles** for secondary paths (Niri troubleshooting + DMS Shell Setup excluded — has inbound anchors; folded: Niri Troubleshooting, Hyprland Caelestia Shell Setup ×2, KDE SDDM+pixie, CachyOS repos); **✅ Verify callouts** added after pacstrap (§3.3), GRUB (§5.2), Limine (§5.3), services (§6.2).
+- **`./guide` wizard (L2):** bash helper at the repo root — `init` (ask the 4 Decision-Matrix questions → `.guide-profile`), `steps`, `show <n>` (section filtered by profile: hides the other bootloader's §1/§5 blocks + CachyOS bits), `next`/`done <n>`/`reset` (progress in `.guide-progress`), `check` (state doctor: UEFI, root fs, /mnt, pacstrap, chroot, bootloader files, services, desktops). Both files gitignored (new `.gitignore`).
 - **New guide — Umbriel + Noctalia (full Noctalia environment):** `Umbriel_Noctalia.md` — the all-Noctalia desktop path: **Umbriel** compositor (Noctalia's own Wayland compositor, `extra/umbriel` 1.1.0 — scrolling/dwindle/master/stacking layouts, blur, HDR/VRR, built-in Xwayland) + Noctalia shell + Noctalia Greeter + **Luciole** file manager (`extra/luciole` 1.2.0). Covers install, first start/config (`~/.config/umbriel/config.toml`, `umbriel config validate`), the official Noctalia-on-Umbriel settings (autostart, appearance/blur, window rules, layer rules, IPC keybinds), Luciole as portal FileChooser (auto-preferred by `xdg-desktop-portal-umbriel`), greeter, keybinds/CLI, uninstall. Main guide: Decision Matrix Desktop gains option D + §9 table row + Recommended Combos row; README guide table + matrix column E.
 - **Dead links fixed:** `plugin-registry` 404 → official/community plugin sources + docs link; Hyprland wiki `Useful-Utilities/Systemd-start` → `configuring/extra/systemd` (3 files); `pop/pcoip-client` → `poppatchara/pcoip-client`; removed the dead `docs.noctalia.dev/v4/` row (v4 docs no longer hosted); removed the dead NotoSansMThaiNerdFont repo link.
 

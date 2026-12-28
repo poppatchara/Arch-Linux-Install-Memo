@@ -1,5 +1,7 @@
 # PCoIP Remote Desktop — Niri Keyboard Passthrough Workaround
 
+> 🧭 **Nav:** [← Umbriel + Noctalia](Umbriel_Noctalia.md) · [Index](README.md)
+
 pcoip-client (HP Anyware) runs natively on Wayland under Niri but does **not** capture keyboard shortcuts (Mod/Super, Alt+Tab, Mod+drag) because Niri intercepts them at the compositor level.
 
 > **Prerequisite:** the `pcoip-client` package must be built with the native Wayland fix (vendored Qt 6.9 Wayland client + kept Wayland platform plugins). See the [pcoip-client repo](https://github.com/poppatchara/pcoip-client).

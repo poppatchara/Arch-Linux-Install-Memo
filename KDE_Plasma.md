@@ -1,5 +1,7 @@
 # KDE Plasma 🖥️
 
+> 🧭 **Nav:** [← Arch Linux Installation Guide](Arch Linux_Installation_Guide.md) · [Index](README.md) · [KDE Theming →](KDE_Theming.md)
+
 > Companion guide for the main installation guide's **KDE Plasma** path (§7).
 > Pick ONE desktop path — KDE, Niri + Noctalia, or Hyprland + Caelestia. Do not mix.
 
@@ -72,6 +74,9 @@ EOF
 
 ## Alternative login: SDDM + pixie (optional)
 
+<details>
+<summary>SDDM + pixie login setup — click to expand</summary>
+
 `plasma-login-manager` is the default above — native, ships its own PAM, KWallet hooks included. Its one limitation: **it does not support custom QML themes** (appearance = Plasma color scheme + wallpaper only, applied via *Apply Plasma Settings* in the login-screen KCM).
 
 If you want a **pixie** login screen (Pixel UI / Material Design 3 — the same theme the Niri/Hyprland paths use), swap the display manager to SDDM instead:
@@ -140,6 +145,8 @@ sudo reboot
 ```
 
 > Theming note: pixie only works on SDDM. If you stay on `plasma-login-manager`, the login screen follows your Plasma theme + wallpaper (see [KDE_Theming.md](KDE_Theming.md)) — no QML login themes supported.
+
+</details>
 
 ## Desktop Apps
 

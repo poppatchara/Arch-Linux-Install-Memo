@@ -39,7 +39,7 @@ Installing Hyprland (scrolling-tiling Wayland compositor with native **Scrolling
 |-----------|---------|--------|---------|
 | **Hyprland** | `hyprland` | `extra` (official) | Wayland compositor with native scrolling layout |
 | **ScrollOverview** | `hyprland-scroll-overview` | plugin (hyprpm) | Niri-style overview: zoom out all workspaces, swipe gesture, ALT+Tab switcher |
-| **Noctalia** *(default)* | `noctalia-git` | AUR | Desktop shell: bar, launcher, notifications, lock, idle, wallpaper, picker, dashboard, OSD, clipboard, night light |
+| **Noctalia** *(default)* | `noctalia` | `extra` (official) | Desktop shell: bar, launcher, notifications, lock, idle, wallpaper, picker, dashboard, OSD, clipboard, night light |
 | **Caelestia** *(secondary)* | `caelestia-shell` | AUR | Quickshell/QML shell: fluid morphing UI, Material 3, dynamic wallpaper colors |
 | **SDDM** | `sddm` | `extra` (official) | Login manager (≥ 0.20.0 to avoid bug #1476) |
 | **XDG Desktop Portal** | `xdg-desktop-portal-hyprland` | `extra` | Screen sharing / portal integration |
@@ -64,7 +64,7 @@ Installing Hyprland (scrolling-tiling Wayland compositor with native **Scrolling
 ```
 hyprland                      # compositor (official tagged release — NOT -git)
 hyprland-scroll-overview      # overview plugin (via hyprpm — Niri-style overview)
-noctalia-git                  # shell (AUR — bar/launcher/notif/lock/idle/paper/picker/OSD/clipboard/nightlight)
+noctalia                      # shell (extra — bar/launcher/notif/lock/idle/paper/picker/OSD/clipboard/nightlight)
 kitty                         # terminal (GPU-accelerated — SUPER+T / SUPER+B binds)
 grim slurp satty              # screenshots: capture + region select + native annotation
 wl-clipboard                  # Wayland clipboard (screenshot copy)
@@ -79,7 +79,7 @@ sddm                          # login manager (>= 0.20.0)
 pixie-sddm-git                # SDDM theme (AUR — Material Design 3 / Pixel UI)
 ```
 
-**Caelestia shell path (ALTERNATIVE — secondary, replace `noctalia-git`):**
+**Caelestia shell path (ALTERNATIVE — secondary, replace `noctalia`):**
 
 ```
 caelestia-shell               # shell (AUR — Quickshell/QML; pulls caelestia-cli + fish + libcava + deps)
@@ -128,13 +128,13 @@ sudo pacman -S grim slurp satty wl-clipboard
 
 > **Why:** `grim` captures the screen (Wayland-native, freedesktop), `slurp` selects a region, `satty` annotates (native GTK/Adwaita, OpenGL-accelerated, wlroots — Hyprland wiki's recommended annotation tool), `wl-clipboard` copies to the Wayland clipboard. No portal needed — this is the lean, native stack. (Flameshot works but is X11-first and relies on portal support on Wayland.)
 
-### 5. Install Noctalia shell (AUR)
+### 5. Install Noctalia shell (official extra)
 
 ```bash
-yay -S noctalia-git
+sudo pacman -S --noconfirm --needed noctalia
 ```
 
-> **AUR policy — review the PKGBUILD first** (following the [June 2026 AUR malware incident](https://archlinux.org/news/active-aur-malicious-packages-incident/) checklist): `yay -S noctalia-git --editmenu` or inspect via `yay -G noctalia-git` before building. Noctalia v5 is a **native C++** rewrite of the shell (not Quickshell/QML) — one package, no heavy Quickshell dependency tree. Binary is `noctalia` (in `$PATH`).
+> **Noctalia v5 is stable** (5.x, official `extra` repo — no AUR needed). It's a **native C++** rewrite of the shell (not Quickshell/QML) — one package, no heavy Quickshell dependency tree. Binary is `noctalia` (in `$PATH`). If you still have the old AUR `noctalia-git` installed, remove it first (`yay -Rns noctalia-git`) — it `provides`/`conflicts` `noctalia`.
 
 ### 5b. Caelestia shell (ALTERNATIVE — secondary, instead of step 5)
 
@@ -1053,8 +1053,8 @@ sudo systemctl disable sddm --now
 # Remove Hyprland + ecosystem
 sudo pacman -Rns hyprland xdg-desktop-portal-hyprland hyprpolkitagent sddm
 
-# Remove Noctalia shell (AUR) — or Caelestia if you used the secondary path
-yay -Rns noctalia-git
+# Remove Noctalia shell (extra) — or Caelestia if you used the secondary path
+sudo pacman -Rns noctalia
 yay -Rns caelestia-shell caelestia-cli        # Caelestia path only (plus walker elephant)
 
 # Remove configs

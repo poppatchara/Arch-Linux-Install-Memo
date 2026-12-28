@@ -1425,7 +1425,7 @@ Huge thanks to the authors/maintainers of these resources:
 - Arch install walkthrough/reference: <https://github.com/silentz/arch-linux-install-guide>
 - Chroot exit + reboot checklist: <https://gist.github.com/yovko/512326b904d120f3280c163abfbcb787#exit-from-chroot-and-reboot>
 - NVIDIA driver guide: <https://github.com/korvahannu/arch-nvidia-drivers-installation-guide>
-- Noctalia v5 docs: <https://docs.noctalia.dev/v5/>
+- Noctalia v5 docs: <https://docs.noctalia.dev/noctalia/>
 - Niri Arch Wiki: <https://wiki.archlinux.org/title/Niri>
 - CachyOS Niri config patterns: <https://github.com/CachyOS/cachyos-niri-noctalia>
 - [Arch Wiki](https://wiki.archlinux.org/)

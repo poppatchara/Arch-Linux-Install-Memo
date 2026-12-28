@@ -727,9 +727,12 @@ Or via GUI: **Settings → Niri → Overview**.
 
 ### Install Plugins
 
-Noctalia v5 supports plugins. Browse and install via:
-- GUI: **Settings → Plugins**
-- Or manually from the [plugin registry](https://github.com/noctalia-dev/plugin-registry)
+Noctalia v5 supports plugins (Luau scripts, isolated VMs). Two git sources ship by default:
+
+- **official** — <https://github.com/noctalia-dev/official-plugins>
+- **community** — <https://github.com/noctalia-dev/community-plugins>
+
+Browse, enable and configure via **Settings → Plugins** (installed ≠ enabled — enable per plugin). Docs: <https://docs.noctalia.dev/noctalia/plugins/>
 
 ---
 
@@ -1438,7 +1441,7 @@ sudo systemctl restart sddm
 >
 > **Prereq for the Wayland greeter:** the session wrapper **must** export `XDG_RUNTIME_DIR` (see the [Wrapper Script](#create-wrapper-script) fix above). Without it SDDM's Wayland-path session launch fails with `RuntimeDirNotSet` and the login "bounces back" — that is why the greeter was reverted to X11 before; it is now safe because the wrapper sets `XDG_RUNTIME_DIR=/run/user/1000`.
 >
-> **`uwsm` is NOT needed here.** [Hyprland wiki — Systemd startup](https://wiki.hypr.land/Useful-Utilities/Systemd-start/) describes `uwsm` only for launching a compositor **from a tty/console** (it generates a `hyprland-uwsm.desktop`). When SDDM is the display manager it lists the session and starts it with its own PAM-integrated session handling — no `uwsm` involved.
+> **`uwsm` is NOT needed here.** [Hyprland wiki — Systemd startup](https://wiki.hypr.land/configuring/extra/systemd/) describes `uwsm` only for launching a compositor **from a tty/console** (it generates a `hyprland-uwsm.desktop`). When SDDM is the display manager it lists the session and starts it with its own PAM-integrated session handling — no `uwsm` involved.
 >
 > **Verify the greeter is Wayland (no Xorg):** after restart, `pgrep -x Xorg` returns nothing; `pgrep -f kwin_wayland` shows the greeter compositor. Revert to the X11 greeter with `rm /etc/sddm.conf.d/01-wayland.conf && sudo systemctl restart sddm`.
 
@@ -2029,7 +2032,6 @@ rm -rf ~/.cache/dms
 | Niri Wiki | <https://niri-wm.github.io/niri/> |
 | Niri GitHub | <https://github.com/niri-wm/niri> |
 | Noctalia v5 Docs | <https://docs.noctalia.dev/noctalia/> |
-| Noctalia v4 Docs | <https://docs.noctalia.dev/v4/> |
 | Noctalia GitHub | <https://github.com/noctalia-dev/noctalia> |
 | Noctalia Discord | <https://discord.noctalia.dev> |
 | DMS Docs | <https://duxlabs.dev/docs/> |

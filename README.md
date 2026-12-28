@@ -15,21 +15,27 @@ Not the best way. Just the way I like.
 | [Hyprland + Caelestia](Hyprland-Scrolling.md) 🪟 | Companion — Hyprland scrolling layout, Lua config, Caelestia shell, SDDM |
 | [Hyprland + Caelestia — Native Tiling](Hyprland-Tiling.md) 🪟 | Companion — Hyprland dwindle/master tiling, Lua config, Caelestia shell, SDDM |
 | [Hyprland + DMS](Hyprland_DMS.md) 🎨 | Companion — Hyprland 0.57 Lua + Dux Shell (DMS) (Material 3, matugen theming) |
+| [Umbriel + Noctalia](Umbriel_Noctalia.md) 🪽 | Companion — **full Noctalia environment**: Umbriel compositor + Noctalia shell + Noctalia Greeter + Luciole file manager |
 
 ## 🧱 Decision Matrix
 
-| Decision | A | B | C | D |
-|----------|---|---|---|----|
-| **Kernel** | linux-zen | linux-cachyos | linux / linux-lts | |
-| **Repos** | Vanilla Arch | CachyOS | | |
-| **Desktop** | KDE Plasma | Niri + Noctalia | Hyprland + Caelestia *(scrolling or tiling)* | Hyprland + DMS 🎨 |
-| **Bootloader** | GRUB | Limine | | |
+| Decision | A | B | C | D | E |
+|----------|---|---|---|----|---|
+| **Kernel** | linux-zen | linux-cachyos | linux / linux-lts | | |
+| **Repos** | Vanilla Arch | CachyOS | | | |
+| **Desktop** | KDE Plasma | Niri + Noctalia | Hyprland + Caelestia *(scrolling or tiling)* | Hyprland + DMS 🎨 | Umbriel + Noctalia 🪽 *(full Noctalia)* |
+| **Bootloader** | GRUB | Limine | | | |
 
 All 4 decisions are independent. See the unified guide for detailed walkthrough.
 
 ---
 
 ## 📝 Changelog
+
+### 2026-12-29
+
+- **New guide — Umbriel + Noctalia (full Noctalia environment):** `Umbriel_Noctalia.md` — the all-Noctalia desktop path: **Umbriel** compositor (Noctalia's own Wayland compositor, `extra/umbriel` 1.1.0 — scrolling/dwindle/master/stacking layouts, blur, HDR/VRR, built-in Xwayland) + Noctalia shell + Noctalia Greeter + **Luciole** file manager (`extra/luciole` 1.2.0). Covers install, first start/config (`~/.config/umbriel/config.toml`, `umbriel config validate`), the official Noctalia-on-Umbriel settings (autostart, appearance/blur, window rules, layer rules, IPC keybinds), Luciole as portal FileChooser (auto-preferred by `xdg-desktop-portal-umbriel`), greeter, keybinds/CLI, uninstall. Main guide: Decision Matrix Desktop gains option D + §9 table row + Recommended Combos row; README guide table + matrix column E.
+- **Dead links fixed:** `plugin-registry` 404 → official/community plugin sources + docs link; Hyprland wiki `Useful-Utilities/Systemd-start` → `configuring/extra/systemd` (3 files); `pop/pcoip-client` → `poppatchara/pcoip-client`; removed the dead `docs.noctalia.dev/v4/` row (v4 docs no longer hosted); removed the dead NotoSansMThaiNerdFont repo link.
 
 ### 2026-12-27
 

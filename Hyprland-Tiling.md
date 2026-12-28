@@ -802,7 +802,7 @@ sudo systemctl restart sddm
 >
 > **Prereq — `XDG_RUNTIME_DIR`:** sddm 0.21 does **not** always export `XDG_RUNTIME_DIR` into the Wayland session it launches. If Hyprland (or anything spawned by the session) panics with `RuntimeDirNotSet` / spurious `DRM atomic commit Permission denied`, set it explicitly in the session's launch wrapper (`export XDG_RUNTIME_DIR=/run/user/$(id -u)`) *before* exec'ing the compositor. This is what makes a Wayland-greeter boot reliable.
 >
-> **`uwsm` is NOT needed here.** [Hyprland wiki — Systemd startup](https://wiki.hypr.land/Useful-Utilities/Systemd-start/) describes `uwsm` only for launching a compositor **from a tty/console** (it generates a `hyprland-uwsm.desktop`). When SDDM is the display manager it lists the session and starts it with its own PAM-integrated session handling — no `uwsm` involved.
+> **`uwsm` is NOT needed here.** [Hyprland wiki — Systemd startup](https://wiki.hypr.land/configuring/extra/systemd/) describes `uwsm` only for launching a compositor **from a tty/console** (it generates a `hyprland-uwsm.desktop`). When SDDM is the display manager it lists the session and starts it with its own PAM-integrated session handling — no `uwsm` involved.
 >
 > **Verify:** after restart, `pgrep -x Xorg` returns nothing; `pgrep -f kwin_wayland` shows the greeter. Revert with `rm /etc/sddm.conf.d/01-wayland.conf && sudo systemctl restart sddm`.
 

@@ -16,6 +16,7 @@ Not the best way. Just the way I like.
 | [Hyprland + Caelestia — Native Tiling](Hyprland-Tiling.md) 🪟 | Companion — Hyprland dwindle/master tiling, Lua config, Caelestia shell, SDDM |
 | [Hyprland + DMS](Hyprland_DMS.md) 🎨 | Companion — Hyprland 0.57 Lua + Dux Shell (DMS) (Material 3, matugen theming) |
 | [Umbriel + Noctalia](Umbriel_Noctalia.md) 🪽 | Companion — **full Noctalia environment**: Umbriel compositor + Noctalia shell + Noctalia Greeter + Luciole file manager |
+| [AGENT_INSTALL](AGENT_INSTALL.md) 🤖 | Agent runbook — AI-agent-driven install over SSH (kickoff prompt → question intake → phases → verify) |
 
 ## 🧱 Decision Matrix
 
@@ -40,6 +41,7 @@ All 4 decisions are independent. See the unified guide for detailed walkthrough.
 - **<details> collapsibles** — secondary paths fold away on GitHub/editors (DMS shell, Caelestia shell, SDDM+pixie login, CachyOS repos, troubleshooting)
 - **🧭 Nav bar** — every guide has a Prev/Index/Next line under its title
 - **✅ Verify callouts** — short check commands after key steps (pacstrap, bootloader, services…)
+- **🤖 AI-agent support** — [`AGENT_INSTALL.md`](AGENT_INSTALL.md): kickoff prompt, 14-question intake, sshpass protocol, phase map + verify criteria — an agent can drive the whole install over SSH while asking the human step by step
 
 ---
 
@@ -47,6 +49,7 @@ All 4 decisions are independent. See the unified guide for detailed walkthrough.
 
 ### 2026-12-29
 
+- **AI-agent support — `AGENT_INSTALL.md`:** an agent-facing runbook for driving a full install over SSH — kickoff prompt (paste into any agent with the IP + SSH password), 14-question intake (kernel/repos/desktop/bootloader + disk, hostname, user, passwords, timezone, layout, swap), `sshpass`/`SSHPASS` connection protocol (no password in argv/logs), phase map §0–§9 with guide references + exit criteria, destructive-step confirmation + 3-failure rules, handoff. AGENTS.md layout table refreshed (all companions, `guide`, `AGENT_INSTALL.md`).
 - **Interactive guides (L1):** main guide gains a **✅ Progress Checklist** (tickable task list, links to each §); **Prev/Index/Next nav bar** under every guide title (reading order: guide → KDE → KDE Theming → Niri → Hyprland Scrolling → Tiling → DMS → Umbriel → PCoIP); **`<details>` collapsibles** for secondary paths (Niri troubleshooting + DMS Shell Setup excluded — has inbound anchors; folded: Niri Troubleshooting, Hyprland Caelestia Shell Setup ×2, KDE SDDM+pixie, CachyOS repos); **✅ Verify callouts** added after pacstrap (§3.3), GRUB (§5.2), Limine (§5.3), services (§6.2).
 - **`./guide` wizard (L2):** bash helper at the repo root — `init` (ask the 4 Decision-Matrix questions → `.guide-profile`), `steps`, `show <n>` (section filtered by profile: hides the other bootloader's §1/§5 blocks + CachyOS bits), `next`/`done <n>`/`reset` (progress in `.guide-progress`), `check` (state doctor: UEFI, root fs, /mnt, pacstrap, chroot, bootloader files, services, desktops). Both files gitignored (new `.gitignore`).
 - **New guide — Umbriel + Noctalia (full Noctalia environment):** `Umbriel_Noctalia.md` — the all-Noctalia desktop path: **Umbriel** compositor (Noctalia's own Wayland compositor, `extra/umbriel` 1.1.0 — scrolling/dwindle/master/stacking layouts, blur, HDR/VRR, built-in Xwayland) + Noctalia shell + Noctalia Greeter + **Luciole** file manager (`extra/luciole` 1.2.0). Covers install, first start/config (`~/.config/umbriel/config.toml`, `umbriel config validate`), the official Noctalia-on-Umbriel settings (autostart, appearance/blur, window rules, layer rules, IPC keybinds), Luciole as portal FileChooser (auto-preferred by `xdg-desktop-portal-umbriel`), greeter, keybinds/CLI, uninstall. Main guide: Decision Matrix Desktop gains option D + §9 table row + Recommended Combos row; README guide table + matrix column E.

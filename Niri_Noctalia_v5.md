@@ -2,7 +2,7 @@
 
 Installing Niri (scrollable-tiling Wayland compositor) with Noctalia v5 (default) or DMS (secondary) on an existing Arch Linux install. **No Plasma/KWin required** — KDE apps (Dolphin, Kate, Gwenview) run standalone with `kded6` + a Qt platform theme (see [KDE Integration](#kde-integration) / [Qt/KDE App Theming](#qtkde-app-theming) for the two paths).
 
-> **v5 is beta.** This guide is based on the [official v5 docs](https://docs.noctalia.dev/v5/). v5 is a **native C++ rewrite** — completely different from v4 (Quickshell/QML). Package: `noctalia-git`, binary: `noctalia`, config: TOML under `[shell]`.
+> **v5 is stable** (v5.0.1 2026-09-03; current 5.8.0). This guide is based on the [official docs](https://docs.noctalia.dev/noctalia/). v5 is a **native C++ rewrite** — completely different from v4 (Quickshell/QML). Package: `noctalia` (official `extra` repo — no AUR needed), binary: `noctalia`, config: TOML under `[shell]`.
 
 ---
 
@@ -29,15 +29,15 @@ Installing Niri (scrollable-tiling Wayland compositor) with Noctalia v5 (default
 | Component | Package | Source | Purpose |
 |-----------|---------|--------|---------|
 | **Niri** | `niri` | `extra` (official) | Scrollable-tiling Wayland compositor |
-| **Noctalia v5** | `noctalia-git` | AUR | Desktop shell: bars, launcher, dock, notifications, wallpaper, OSD, lock screen, clipboard, night light |
-| **DMS** *(secondary)* | `dms-shell-niri` | `extra` (official) | DankMaterialShell — Quickshell+Go desktop shell: bar, spotlight launcher, notifications, control center, lock/idle, clipboard, wallpaper, night mode, theming |
-| **Login manager** | `greetd` + greeter *or* `sddm` | `extra`/AUR | Display manager — **pick one**: builtin greeter (DankGreeter/Noctalia Greeter, lean) or SDDM + pixie (see [Login Manager (greeter choice)](#login-manager-greeter-choice)) |
+| **Noctalia v5** | `noctalia` | `extra` (official) | Desktop shell: bars, launcher, dock, notifications, wallpaper, OSD, lock screen, clipboard, night light |
+| **DMS** *(secondary)* | `dux-shell` | `extra` (official) | Dux Shell (DMS) — Quickshell-based desktop shell: bar, spotlight launcher, notifications, control center, lock/idle, clipboard, wallpaper, night mode, theming |
+| **Login manager** | `greetd` + greeter *or* `sddm` | `extra`/AUR | Display manager — **pick one**: builtin greeter (Dux Greeter / Noctalia Greeter, lean) or SDDM + pixie (see [Login Manager (greeter choice)](#login-manager-greeter-choice)) |
 
-**Pick one shell — Noctalia (default) or DMS (secondary).** Noctalia is a native C++ shell that replaces 6 separate tools (bar / launcher / notifications / wallpaper / lock+idle / clipboard / night light). DMS is the Quickshell+Go alternative — see [DMS Shell Setup (secondary)](#dms-shell-setup-secondary). Do **not** install both.
+**Pick one shell — Noctalia (default) or DMS (secondary).** Noctalia is a native C++ shell that replaces 6 separate tools (bar / launcher / notifications / wallpaper / lock+idle / clipboard / night light). DMS is the Quickshell-based alternative (Dux Shell) — see [DMS Shell Setup (secondary)](#dms-shell-setup-secondary). Do **not** install both.
 
 **Key differences from Noctalia v4:**
 - v5 is **native C++** (not Quickshell/QML)
-- Package: `noctalia-git` (not `noctalia-shell`)
+- Package: `noctalia` (extra; not `noctalia-shell`, not AUR `noctalia-git`)
 - Binary: `noctalia` (in PATH, not `/usr/local/bin/noctalia`)
 - Config: TOML in `~/.config/noctalia/` under `[shell]` (not `[bar]`/`[dock]` top-level)
 - Built-in: clipboard, night light, lock screen (no external `cliphist`/`wlsunset`/`swaylock` needed)
@@ -96,7 +96,7 @@ Installing Niri (scrollable-tiling Wayland compositor) with Noctalia v5 (default
 |-----|--------|
 | <kbd>Mod</kbd> + <kbd>Space</kbd> | Open launcher (app search, calculator, emoji) |
 | <kbd>Mod</kbd> + <kbd>S</kbd> | Toggle control center |
-| <kbd>Mod</kbd> + <kbd>,</kbd> | Toggle settings |
+| <kbd>Mod</kbd> + <kbd>Shift</kbd> + <kbd>,</kbd> | Toggle settings (docs bind — was `Mod+,` in older guide versions) |
 | <kbd>XF86AudioRaiseVolume</kbd> | Volume up (Noctalia OSD) |
 | <kbd>XF86AudioLowerVolume</kbd> | Volume down (Noctalia OSD) |
 | <kbd>XF86AudioMute</kbd> | Mute toggle |
@@ -112,7 +112,7 @@ Installing Niri (scrollable-tiling Wayland compositor) with Noctalia v5 (default
 | <kbd>Mod</kbd> + <kbd>Space</kbd> | `dms ipc call spotlight toggle` (launcher) |
 | <kbd>Mod</kbd> + <kbd>T</kbd> | Terminal (DMS default — `{{TERMINAL_COMMAND}}` → `ghostty`) |
 | <kbd>Mod</kbd> + <kbd>V</kbd> | `dms ipc call clipboard toggle` (clipboard manager) |
-| <kbd>Mod</kbd> + <kbd>M</kbd> | `dms ipc call mux toggle` (task manager — v1.5.3 target is `mux`, NOT `processlist`) |
+| <kbd>Mod</kbd> + <kbd>M</kbd> | `dms ipc call processlist focusOrToggle` (task manager — Dux 2.x target; 1.5.x used `mux`) |
 | <kbd>Mod</kbd> + <kbd>,</kbd> | `dms ipc call settings focusOrToggle` (settings) |
 | <kbd>Mod</kbd> + <kbd>N</kbd> | `dms ipc call notifications toggle` (notification center) |
 | <kbd>Mod</kbd> + <kbd>Alt</kbd> + <kbd>N</kbd> | `dms ipc call night toggle` (night mode — see [Night Mode](#night-mode-built-in)) |
@@ -135,7 +135,7 @@ Installing Niri (scrollable-tiling Wayland compositor) with Noctalia v5 (default
 | <kbd>PrtSc</kbd> | Screenshot full screen |
 | <kbd>Ctrl</kbd> + <kbd>PrtSc</kbd> | Screenshot current output |
 | <kbd>Alt</kbd> + <kbd>PrtSc</kbd> | Screenshot focused window |
-| <kbd>Mod</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> | Rectangle screenshot → annotate (grim + slurp + satty) |
+| <kbd>Mod</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> | Rectangle screenshot → annotate (Noctalia built-in editor) |
 
 ### 🔄 Other
 
@@ -171,7 +171,7 @@ Installing Niri (scrollable-tiling Wayland compositor) with Noctalia v5 (default
 sudo pacman -S --noconfirm --needed niri
 ```
 
-> **Optional alternative:** `niri-qol-git` (fast-tracked QoL fork)
+> **Optional alternative:** `biri-git` (fast-tracked QoL fork; absorbed the old niri-qol)
 > *replaces* this package — see the Optional AUR section below.
 > If you plan to use it, skip this step.
 
@@ -190,6 +190,7 @@ sudo pacman -S --noconfirm --needed \
   gnome-keyring \
   xdg-desktop-portal-kde \
   xdg-desktop-portal-gtk \
+  xdg-desktop-portal-gnome \
   xdg-utils \
   shared-mime-info \
   kde-cli-tools \
@@ -210,12 +211,13 @@ sudo pacman -S --noconfirm --needed \
 | `gnome-keyring` | Secret portal backend | Required for the Secret portal — password storage for GTK/Flatpak apps; PAM hook auto-starts it (see [Secret Storage](#secret-storage)) |
 | `xdg-desktop-portal-kde` | Screen sharing (KDE) | **Noctalia path.** Preferred portal for a KDE-app setup — file picker, screencast. DMS path uses `xdg-desktop-portal-wlr` instead (see step 3b note) |
 | `xdg-desktop-portal-gtk` | Screen sharing (fallback) | GTK portal backend for apps that don't use the KDE one |
+| `xdg-desktop-portal-gnome` | Screencasting portal | **Required for screencasting** per the niri wiki (Arch niri lists it as an optional dep) — also niri's default pick for file pickers until overridden by `niri-portals.conf` |
 | `xdg-utils` | MIME type & default apps | `xdg-open`, `xdg-mime` — without this Dolphin's "Open With" is empty |
 | `shared-mime-info` | MIME type database | Freedesktop MIME database — file type detection |
 | `kde-cli-tools` | KDE file associations | `keditfiletype`, `kioclient` — KDE app file type integration (optional on DMS path) |
 | `plasma-integration` | Qt Platform Theme | **Noctalia path only.** Applies Breeze theme/colors/fonts to Qt apps when Plasma isn't running. DMS path uses `qt6ct-kde` (AUR) instead — see [Qt/KDE App Theming](#qtkde-app-theming) |
 | `kded` | KDE daemon (`kded6`) | KDE file dialogs, mime types, trash — required for Dolphin/Kate to function fully (**both paths**) |
-| `xwayland-satellite` | Run X11 applications | Some apps (e.g., older Electron apps) need XWayland; niri has no built-in XWayland |
+| `xwayland-satellite` | Run X11 applications | Some apps (e.g., older Electron apps) need XWayland. Niri ≥ 25.08 integrates it automatically (exports `$DISPLAY`, spawns it on demand; needs ≥ 0.7) |
 | `noto-fonts-emoji` | Emoji fonts | Emoji rendering in terminal, browser, GTK apps |
 | `wl-clipboard` | CLI clipboard | `wl-copy` / `wl-paste` — clipboard from terminal and scripts |
 | `adw-gtk-theme` | GTK theme | Makes GTK apps (Firefox, VS Code) match the system look |
@@ -246,36 +248,44 @@ sudo pacman -S --noconfirm --needed \
 yay -S --noconfirm --needed nirimod-git
 ```
 
-**Optional — `niri-qol-git` (fast-tracked QoL fork):**
+> **NiriMod note:** the AUR package lags upstream (~7 months behind — upstream added niri 26.04 options and recent-windows/switch-events pages in Dec 2026), and its `/usr/bin/nirimod` wrapper calls bare `python` — it breaks under pyenv/mise/venv (reported 2026-09-18, unfixed). If it misbehaves, run the upstream `install.sh` or patch the wrapper to `/usr/bin/python`.
 
-> 🔒 AUR — **soft-fork** of Niri that merges 3 upstream QoL PRs not yet
-> in mainline. *Replaces* the base `niri` package (conflicts with
+**Optional — `biri-git` (fast-tracked QoL fork, successor to niri-qol):**
+
+> 🔒 AUR — **soft-fork** of Niri that carries QoL PRs not yet in mainline
+> (the old `niri-qol-git` package is gone from the AUR — this fork absorbed it).
+> *Replaces* the base `niri` package (provides `niri`; conflicts with
 > `niri`/`niri-git`/`niri-bin`). If you install this, **skip the base
 > `niri` install in the previous section** and use this instead.
-> Safety-checked by Emi (2026-08-15: clean PKGBUILD, `--locked`/`--frozen`
-> build, no network hooks — but 0 votes, brand-new package, so treat as
-> experimental). Extra features:
+> Experimental (1 AUR vote) — upstream PRs still unmerged: `#2997` hidden
+> workspaces (open), `#3302` sticky floating windows (closed without merge),
+> `#4062` float-above-fullscreen (open). Extra features:
 > - **Sticky floating windows** — keep floating windows pinned across
 >   workspaces (upstream PR #3302)
 > - **Hidden workspaces** — hide workspaces without closing windows
 >   (upstream PR #2997)
 > - **`float-above-fullscreen`** window rule (upstream PR #4062)
+> - Virtual outputs (#3800), per-keyboard config (#4459), hide-floating-windows (#4735)
+> - Plus biri's own extras: vertical `main-axis`, GLSL shaders, zoom presets, …
 
 ```bash
-yay -S --noconfirm --needed niri-qol-git
+sudo pacman -Rns --noconfirm niri   # remove base niri first (conflicts with biri-git)
+yay -S --noconfirm --needed biri-git
 ```
 
-The `niri-qol` fork keeps the same `config.kdl` path
+The `biri` fork keeps the same `config.kdl` path
 (`~/.config/niri/config.kdl`) and binary/commands as stock Niri — all
-config in this guide applies unchanged. Built from source (Rust,
-`--frozen`), so first install takes a while to compile.
+config in this guide applies unchanged. Built from source (Rust), so
+first install takes a while to compile. Repo: <https://github.com/barrulus/biri>
 
 ### 3. Install Noctalia v5
 
 ```bash
-# 🔒 AUR — Review PKGBUILD before installing
-yay -S --noconfirm --needed noctalia-git
+# Noctalia v5 — official extra package (no AUR needed)
+sudo pacman -S --noconfirm --needed noctalia
 ```
+
+> **Migrating from the AUR `noctalia-git` build?** Remove it first — the AUR package declares `provides=('noctalia') conflicts=('noctalia')` (epoch 1), so pacman will refuse to install the extra package alongside it: `yay -Rns noctalia-git`, then run the command above. Config and binary name are identical.
 
 This pulls in all native dependencies automatically. Noctalia v5 has **built-in** clipboard, night light, and lock screen — do NOT install `cliphist`, `wlsunset`, `swayidle`, or `swaylock` (they conflict with Noctalia's built-in functionality).
 
@@ -284,8 +294,9 @@ This pulls in all native dependencies automatically. Noctalia v5 has **built-in*
 Skip this step unless you chose the DMS path — do **not** install both shells.
 
 ```bash
-# DankMaterialShell — official extra (pulls dms-shell + dgop + quickshell + accountsservice)
-sudo pacman -S --noconfirm --needed dms-shell-niri
+# Dux Shell (DMS) — official extra, ONE package for all compositors
+# (replaces dms-shell-niri / dms-shell-hyprland; pacman -Syu swaps automatically)
+sudo pacman -S --noconfirm --needed dux-shell
 
 # Required by DMS but NOT auto-pulled:
 sudo pacman -S --noconfirm --needed \
@@ -294,11 +305,13 @@ sudo pacman -S --noconfirm --needed \
   ttf-jetbrains-mono-nerd          # Nerd Font for UI text
 ```
 
-> **What this is:** [DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell) (DMS) is a **Quickshell + Go** desktop shell with Material 3 design — the Quickshell-based alternative to Noctalia's native C++ rewrite. `dms-shell-niri` is the Niri-specific extra package (depends on `dms-shell` + `niri`); a generic `dms-shell` variant exists for other compositors. Binary: `dms`, start with `dms run`, control with `dms ipc call <target> <function>`. Config lives in `~/.config/DankMaterialShell/`.
+> **What this is:** [Dux Shell](https://github.com/duxlabs-dev/dux-shell) (DMS — formerly DankMaterialShell, renamed at 2.0) is a **Quickshell-based** desktop shell with Material 3 design — the alternative to Noctalia's native C++ rewrite. `dux-shell` is a single extra package covering **all** compositors (niri, Hyprland, MangoWC…); it pulls `dux-qt-runtime` (Dux's Quickshell fork — the old `quickshell` package is no longer needed). Binary: `dms`, start with `dms run`, control with `dms ipc call <target> <function>`. Config lives in `~/.config/dms/` (auto-migrated from `~/.config/DankMaterialShell/` with a compat symlink).
 >
-> **What DMS replaces:** bar, launcher (`dms ipc call spotlight toggle`), notifications, control center, lock screen + idle, clipboard manager, **wallpaper** (`dms ipc call wallpaper set ...`), and **night mode** (`dms ipc call night toggle` — gamma/color-temperature with suncalc scheduling). Theming is driven by **`matugen`** — this is why it's listed above: DMS spawns the `matugen` binary itself, and `dms-shell` does **not** declare it as a dependency (verified from `dms-shell`'s Depends On).
+> **What DMS replaces:** bar, launcher (`dms ipc call spotlight toggle`), notifications, control center, lock screen + idle, clipboard manager, **wallpaper** (`dms ipc call wallpaper set ...`), and **night mode** (`dms ipc call night toggle` — gamma/color-temperature with suncalc scheduling). Theming is driven by **`matugen`** — this is why it's listed above: DMS spawns the `matugen` binary itself (it's an optdepend of `dux-shell`, not a hard dependency).
 >
-> **AUR policy:** `dms-shell-git` exists on AUR (development build) if you want newer than extra's `dms-shell` — review the PKGBUILD first (`yay -G dms-shell-git`). Extra's stable 1.5.x is the recommended choice.
+> **AUR policy:** `dux-shell-git` exists on AUR (development build — currently *behind* extra's 2.2.x; review the PKGBUILD first: `yay -G dux-shell-git`). Extra's stable 2.2.x is the recommended choice.
+>
+> **Migrating from DMS 1.x (`dms-shell*`)?** `pacman -Syu` swaps `dms-shell* → dux-shell` automatically (`replaces=`). CLI stays `dms`; config dir moves to `~/.config/dms/` on first launch; app id changes `com.danklinux.dms → dev.duxlabs.shell` (remove hand-written rules matching the old id).
 
 **Packages NOT needed (provided by Noctalia v5):**
 
@@ -311,9 +324,9 @@ sudo pacman -S --noconfirm --needed \
 | `swayidle` + `swaylock` (lock/idle) | Built-in lock screen + idle service |
 | `cliphist` (clipboard) | Built-in clipboard manager |
 | `wlsunset` (night light) | Built-in night light |
-| `noctalia-shell` | Replaced by `noctalia-git` (v5) |
+| `noctalia-shell` | Replaced by `noctalia` (v5, extra) |
 
-> **DMS path note:** if you chose DMS (secondary) instead of Noctalia, the same "NOT needed" row applies to DMS differently — DMS covers bar / launcher / notifications / lock+idle / clipboard **and** wallpaper + night mode (built-in, verified from DMS source v1.5.3: `night` + `wallpaper` IPC targets with gamma/suncalc and wallpaper-set scheduling). Install `dms-shell-niri` **plus the required extras** in step 3b (notably `matugen`, which DMS execs but doesn't declare as a dependency) and skip step 3; do **not** install both shells.
+> **DMS path note:** if you chose DMS (secondary) instead of Noctalia, the same "NOT needed" row applies to DMS differently — DMS covers bar / launcher / notifications / lock+idle / clipboard **and** wallpaper + night mode (built-in: `night` + `wallpaper` IPC targets with gamma/suncalc and wallpaper-set scheduling). Install `dux-shell` **plus the required extras** in step 3b (notably `matugen`, which DMS execs but only lists as an optdepend) and skip step 3; do **not** install both shells.
 
 ---
 
@@ -355,7 +368,7 @@ Create `~/.config/niri/config.kdl`:
 ```kdl
 // ============================================================
 // Niri + Noctalia v5 Config
-// Based on: https://docs.noctalia.dev/v5/compositor-settings/niri/
+// Based on: https://docs.noctalia.dev/noctalia/compositor-settings/niri/
 // ============================================================
 
 input {
@@ -386,6 +399,7 @@ window-rule {
 }
 
 // Satty annotation window: floating, fixed size (centered over capture)
+// — DMS path only (the Noctalia built-in screenshot editor needs no window rule)
 window-rule {
     match app-id="com.gabm.satty"
     open-floating true
@@ -441,6 +455,14 @@ layer-rule {
         xray false
     }
 }
+// Window-switcher overlay — same blur treatment
+layer-rule {
+    match namespace="^noctalia-window-switcher"
+    background-effect {
+        blur true
+        xray false
+    }
+}
 blur {
     passes 2
     offset 3.0
@@ -448,14 +470,18 @@ blur {
     saturation 1.0
 }
 
+// Note: Noctalia publishes blur regions automatically via ext-background-effect
+// (niri ≥ 26.04). Turn blur off globally with `blur { off }`, or per-surface:
+//   layer-rule { match namespace="^noctalia-" background-effect { blur false } }
+
 // ---- Keybinds ----
 binds {
     // Noctalia IPC
     Mod+Space   { spawn-sh "noctalia msg panel-toggle launcher"; }
     Mod+S       { spawn-sh "noctalia msg panel-toggle control-center"; }
-    Mod+Comma   { spawn-sh "noctalia msg settings-toggle"; }
+    Mod+Shift+Comma { spawn-sh "noctalia msg settings-toggle"; }
     Mod+Tab     { toggle-overview; }                       // Overview
-    Mod+Shift+S { spawn-sh "grim -g \"$(slurp)\" - | satty -f -"; }   // Region screenshot → annotate
+    Mod+Shift+S { spawn-sh "noctalia msg screenshot-region --annotate"; }   // Region screenshot → Noctalia built-in editor
 
     // Audio & Brightness (with freedesktop sound feedback)
     XF86AudioRaiseVolume  { spawn-sh "noctalia msg volume-up; canberra-gtk-play -i audio-volume-change -d 'volume feedback'"; }
@@ -516,6 +542,8 @@ Uncomment only **one** of the options above:
 | **Option 1** (Blurred Overview) | `match namespace="^noctalia-backdrop"` | Wallpaper visible only in overview, blurred & tinted |
 | **Option 2** ★ (Stationary) | `match namespace="^noctalia-wallpaper"` | Wallpaper visible always, does not scroll with workspaces |
 | **Option 3** (Flat Color) | `overview { backdrop-color "..." }` | Solid color, no wallpaper |
+
+> **Noctalia-side counterpart:** Option 1 needs `[niri/backdrop]` **enabled** in Noctalia's config (the backdrop panel setting — it owns the blurred `noctalia-backdrop` layer); Options 2 and 3 need `[niri/backdrop]` **disabled** so it doesn't draw on top of your niri-side rule.
 
 ### Centering Behavior (new windows in the center)
 
@@ -658,6 +686,8 @@ If it works, log out, select **"Niri + Noctalia v5"** from your login manager's 
 
 Noctalia v5 config lives at `~/.config/noctalia/config.toml`. The GUI settings editor is the primary way to configure, but here are useful manual overrides:
 
+> **Two config layers:** hand-written files in `~/.config/noctalia/*.toml` + GUI-saved overrides in `~/.local/state/noctalia/settings.toml` — the state file **wins** on conflicts (a GUI change beats your config.toml line). Validate edits with `noctalia config validate`.
+
 ```toml
 # ~/.config/noctalia/config.toml
 
@@ -665,6 +695,8 @@ Noctalia v5 config lives at `~/.config/noctalia/config.toml`. The GUI settings e
 corner_radius_scale = 1.0        # 0 = square, 1 = default, 2 = extra rounded
 clipboard_enabled = true          # built-in clipboard manager (no cliphist needed)
 telemetry_enabled = false
+polkit_agent = true               # built-in polkit agent — alternative to polkit-kde-agent
+niri_overview_close_on_launch_enabled = false   # close niri overview when an app launches
 
 [shell.panel]
 transparency_mode = "solid"      # solid | soft | glass
@@ -674,6 +706,10 @@ shadow = true
 [shell.launcher]
 categories = true
 sort_by_usage = true
+
+[notification]
+# layer = "overlay"              # 5.8 default — toasts appear above fullscreen apps
+# layer = "top"                  # old behavior (below fullscreen)
 
 [hot_corners]
 enabled = false
@@ -714,9 +750,12 @@ sudo pacman -S --noconfirm --needed \
   ark \
   unrar \
   gwenview \
-  grim slurp satty wl-clipboard \
+  wl-clipboard \
   kate \
   kdeconnect
+
+# DMS path only — the Noctalia path uses the built-in screenshot editor (no extra packages)
+sudo pacman -S --noconfirm --needed grim slurp satty
 ```
 
 | Package | Purpose |
@@ -725,16 +764,20 @@ sudo pacman -S --noconfirm --needed \
 | `ark` | Archive manager (zip/tar/7z) — RAR extraction needs the `unrar` backend below (bsdtar/libarchive alone can't handle all RARs) |
 | `unrar` | RAR extraction backend for Ark/Dolphin/CLI (`unrar x file.rar`). Without it, `.rar` extract fails in the GUI even though 7z/zip work. |
 | `gwenview` | Image viewer |
-| `grim` | Wayland screenshot capture (native, no portal) |
-| `slurp` | Interactive region select for `grim` |
-| `satty` | Screenshot annotation (modern GTK, native) |
-| `wl-clipboard` | Wayland clipboard (`wl-copy` — screenshot copy) |
+| `grim` *(DMS path)* | Wayland screenshot capture (native, no portal) |
+| `slurp` *(DMS path)* | Interactive region select for `grim` |
+| `satty` *(DMS path)* | Screenshot annotation (modern GTK, native) |
+| `wl-clipboard` | Wayland clipboard CLI (`wl-copy` / `wl-paste`) |
 | `kate` | Text editor |
 | `kdeconnect` | Phone integration (notifications, file transfer, clipboard sync) |
 | `ffmpegthumbs` | Video thumbnails KIO plugin | Pre-installed with KDE graphics |
 | `ffmpegthumbnailer` | Video thumbnail generator | Install manually: `sudo pacman -S ffmpegthumbnailer` |
 
-> **Screenshot stack — why not Spectacle:** KDE's Spectacle relies on KWin's private screenshot interface, which does **not** exist in the Noctalia path (KWin is not installed). On Niri, use the native `grim` + `slurp` + `satty` stack — same as the Hyprland guide, works via wlr-screencopy protocol, no portal needed. Verified on pop_arch 2026-08-28 (`grim` captures, `satty` annotates under Niri).
+> **Screenshots — path-dependent:**
+>
+> **Noctalia path (default):** Noctalia v5.1+ has a **built-in screenshot region editor** with annotations (brush, shapes, text, blur) — no extra packages needed. `noctalia msg screenshot-region` (add `--annotate` to open the editor), `screenshot-fullscreen [pick|all|<output>]`, `screenshot-window`; re-annotate an existing file with `annotate <file>`. Output policy lives in `[shell.screenshot]` (`save_to_file`, `copy_to_clipboard`, `directory`, `format`) — `annotate = false` by default, so pass `--annotate` on the bind to open the editor per call. The "screenshot saved" notification offers Open / Show in folder / re-open in editor. **Do not install Spectacle** — it relies on KWin's private screenshot interface, which does **not** exist in the Noctalia path (KWin is not installed).
+>
+> **DMS path:** install `grim` + `slurp` + `satty` (command above) and bind `Mod+Shift+S { spawn-sh "grim -g \"$(slurp)\" - | satty -f -"; }` — works via wlr-screencopy protocol, no portal needed (verified on pop_arch 2026-08-28).
 
 **Cursor theme (Phinger — matches the Hyprland guide):**
 
@@ -853,14 +896,23 @@ Add these to the `binds {}` block in your niri config. Multi-line blocks are use
         spawn-sh "noctalia msg panel-toggle session"
     }
     Mod+Shift+S {
-        spawn-sh "grim -g \"$(slurp)\" - | satty -f -"
+        spawn-sh "noctalia msg screenshot-region --annotate"
     }
     Mod+Tab {
         toggle-overview
     }
+    // niri 26.04 default actions (already in the stock config — add if you replaced it):
+    //   Mod+M             maximize-window-to-edges
+    //   Mod+Shift+R       switch-preset-column-width-back
+    //   Mod+Ctrl+Shift+R  switch-preset-window-height
+    //   Mod+Ctrl+R        reset-window-height
+    // Noctalia's own alt-tab overlay (alternative to Mod+Tab → toggle-overview):
+    //   Mod+Tab { spawn-sh "noctalia msg window-switcher hold"; }
 ```
 
 > **Note:** `Mod+Return` replaces the default Niri `Mod+T` — matches the CachyOS convention.
+>
+> **`Mod+Tab` collision note:** niri ≥ 25.11 ships a built-in recent-windows switcher (`recent-windows {}` block — the stock config binds Alt+Tab/Mod+Tab to it). This guide's `Mod+Tab → toggle-overview` replaces that default. If you'd rather use Noctalia's own window-switcher overlay, bind `noctalia msg window-switcher hold` (add `reverse` to cycle backwards); or leave niri's stock Alt+Tab untouched and keep overview on another key.
 
 > **After editing, reload live (no logout needed):**
 > ```bash
@@ -1241,9 +1293,9 @@ window-rule {
 
 To find app-ids and titles for other windows, use `niri msg pick-window` then click the window.
 
-### Satty Floating Window
+### Satty Floating Window (DMS path only)
 
-Satty's annotation window opens tiled by default. Float it with a fixed size so it appears centered over the captured region (verified on pop_arch 2026-08-28 — `niri msg windows` reports `Is floating: yes`, 934×600 centered):
+Satty's annotation window opens tiled by default. Float it with a fixed size so it appears centered over the captured region (verified on pop_arch 2026-08-28 — `niri msg windows` reports `Is floating: yes`, 934×600 centered). The Noctalia path doesn't need this — its built-in screenshot editor handles annotations itself:
 
 ```kdl
 window-rule {
@@ -1274,35 +1326,35 @@ Both Noctalia and DMS have a **built-in greetd-based greeter** — the lean opti
 
 | Option | Shell path | Packages added | Setup | Look |
 |--------|-----------|----------------|-------|------|
-| **A — Builtin greeter** (recommended, lean) | DMS → **DankGreeter** (`greetd-dms-greeter-bin`); Noctalia → **Noctalia Greeter** (`noctalia-greeter`) | `greetd` + greeter (DankGreeter adds **only `quickshell`** — already present from `dms-shell`; Noctalia Greeter bundles its own wlroots compositor) | `dms greeter install` (DMS) / config drop-in (Noctalia) | Matches the shell's Material/noctalia theme automatically |
+| **A — Builtin greeter** (recommended, lean) | DMS → **Dux Greeter** (`dux-greeter-bin`); Noctalia → **Noctalia Greeter** (`noctalia-greeter`) | `greetd` + greeter (Dux Greeter adds **only `dux-qt-runtime`** — already pulled by `dux-shell`; Noctalia Greeter bundles its own wlroots compositor) | `dms-greeter install` (DMS) / config drop-in (Noctalia) | Matches the shell's Material/noctalia theme automatically |
 | **B — SDDM + pixie** | Both | `sddm` + `kwin` (65 deps — whole Plasma stack) + `layer-shell-qt` + `pixie-sddm-git` | Manual: PAM rewrite + Wayland greeter config + session wrapper | KDE Material-style (two-tone clock, blur, avatar) |
 
-> **Why Option A is lean:** sddm's Wayland greeter runs **`kwin_wayland`** as its compositor, and `kwin` pulls in ~35 KDE/Plasma packages (aurorae, breeze, plasma-activities, kauth, kcmutils, kcolorscheme, kconfig, kcoreaddons, kcrash, kdbusaddons, kdeclarative, kdecoration, kglobalaccel, kpackage, ksvg, kwayland, …) **plus** `xorg-server`/`xorg-xauth` (sddm deps even on the Wayland path). DankGreeter runs on **Quickshell** — already a `dms-shell` dependency, so switching to it adds exactly **one** package (`greetd`). No PAM rewriting, no session wrapper, no X11. Verified dependency counts 2026-08-19 on pop_arch.
+> **Why Option A is lean:** sddm's Wayland greeter runs **`kwin_wayland`** as its compositor, and `kwin` pulls in ~35 KDE/Plasma packages (aurorae, breeze, plasma-activities, kauth, kcmutils, kcolorscheme, kconfig, kcoreaddons, kcrash, kdbusaddons, kdeclarative, kdecoration, kglobalaccel, kpackage, ksvg, kwayland, …) **plus** `xorg-server`/`xorg-xauth` (sddm deps even on the Wayland path). Dux Greeter runs on **dux-qt-runtime** — already a `dux-shell` dependency, so switching to it adds exactly **one** package (`greetd`). No PAM rewriting, no session wrapper, no X11. Verified dependency counts 2026-08-19 on pop_arch.
 >
-> **Noctalia Greeter vs DankGreeter:** `noctalia-greeter` (AUR, maintainer `noctalia-dev` = the shell's author, 1.2.1) bundles a wlroots compositor and greets with the noctalia Material theme; use it on the Noctalia path. `greetd-dms-greeter-bin` (AUR, 1.5.2, deps `greetd` + `quickshell`) is DMS's own greeter — the DMS docs call it **DankGreeter** (`dms greeter install` automates the whole setup). **Do not install both greeters.**
+> **Noctalia Greeter vs Dux Greeter:** `noctalia-greeter` (**official extra**, 1.7.3 — maintainer = the noctalia-dev team; dev build `noctalia-greeter-git` on AUR) bundles a wlroots compositor and greets with the noctalia theme; use it on the Noctalia path. `dux-greeter-bin` (AUR, 2.2.1, deps `greetd` + `dux-qt-runtime`) is Dux's own greeter — the DMS docs call it **Dux Greeter** (formerly DankGreeter; `dms-greeter install` automates the whole setup). **Do not install both greeters.**
 >
 > **When SDDM still makes sense (Option B):** you already have Plasma installed (kwin etc. are already present as deps), or you want the KDE login-theme ecosystem and the same greeter as your Hyprland machines.
 
-### Option A — Builtin greeter (DankGreeter / Noctalia Greeter)
+### Option A — Builtin greeter (Dux Greeter / Noctalia Greeter)
 
-**DMS path (DankGreeter)** — install + auto-configure:
+**DMS path (Dux Greeter)** — install + auto-configure:
 
 ```bash
-# 1. greetd (minimal display manager) + DMS's greeter (deps: greetd + quickshell — already installed)
-yay -S --noconfirm --needed greetd-dms-greeter-bin
+# 1. greetd + Dux Greeter (deps: greetd + dux-qt-runtime — already installed)
+yay -S --noconfirm --needed dux-greeter-bin
 
 # 2. One command replaces your current display manager with the greeter (installs/updates
 #    /etc/greetd/config.toml, creates the greeter user, enables greetd.service, disables sddm)
-dms greeter install
+dms-greeter install
 ```
 
-> `dms greeter` subcommands: `install` (install + configure + switch DM), `enable`/`disable` (toggle in greetd config), `status` (check sync), `sync` (push DMS theme/settings to the greeter), `uninstall` (restore previous display manager). Greeter system user + tmpfiles are shipped by the package (`/usr/lib/sysusers.d/dms-greeter.conf`, `/usr/lib/tmpfiles.d/dms-greeter.conf`). The greeter UI matches your DMS theme automatically via `dms greeter sync`.
+> `dms-greeter` subcommands: `install` (install + configure + switch DM), `enable`/`disable` (toggle in greetd config), `status` (check sync), `sync` (push DMS theme/settings to the greeter), `sync --profile` (multi-user), `uninstall` (restore previous display manager). (`dms greeter …` still works as a deprecated alias.) Greeter system user + tmpfiles are shipped by the package. The greeter UI matches your DMS theme automatically via `dms-greeter sync`.
 
 **Noctalia path (Noctalia Greeter)**:
 
 ```bash
-# 1. greetd + Noctalia's greeter (bundles a wlroots compositor; maintainer = noctalia-dev)
-yay -S --noconfirm --needed greetd noctalia-greeter
+# 1. Noctalia's greeter — official extra package (bundles a wlroots compositor; pulls greetd as a dependency)
+sudo pacman -S --noconfirm --needed greetd noctalia-greeter
 
 # 2. Point greetd at it
 sudo tee /etc/greetd/config.toml <<'EOF'
@@ -1314,12 +1366,15 @@ command = "/usr/bin/noctalia-greeter-session"
 user = "greeter"
 EOF
 
-# 3. Enable greetd (replaces sddm)
+# 3. Initialize/repair the greeter config files (/var/lib/noctalia-greeter/greeter.toml + sync.toml)
+sudo noctalia-greeter-apply-appearance --setup-system
+
+# 4. Enable greetd (replaces sddm)
 sudo systemctl enable --now greetd
 sudo systemctl disable sddm 2>/dev/null || true
 ```
 
-> Greeter user needs seat access: `sudo usermod -aG video,seat greeter` (the Noctalia Greeter package may do this itself — verify with `getent group greeter`). Do **not** install `seatd` — `systemd-logind` already provides seat management; `seatd` conflicts with it.
+> **Seat access note:** current Noctalia greeter docs (1.7.3) don't mention any `usermod` step — greetd's PAM session handles seat/DRM. If the greeter fails to start with a seat/DRM error, check with `getent group greeter` and add the group manually: `sudo usermod -aG video,seat greeter`. Do **not** install `seatd` — `systemd-logind` already provides seat management; `seatd` conflicts with it.
 >
 > **Session files work the same** — greetd lists `/usr/share/wayland-sessions/*.desktop`, so "Niri + Noctalia"/"Niri + DMS" appear automatically (no wrapper needed on the greetd path; the compositor runs directly on the VT).
 
@@ -1681,27 +1736,17 @@ Verified on pop_arch 2026-08-28: with `symbol_map` in place, `kitty --debug-font
 
 > **Gotcha:** a running kitty does **not** pick up config changes live — restart it (or use `kitty +kitten config`-style reload). Also `--config <file>` is unreliable with `--debug-font-fallback` in headless/pipe mode (it falls back to defaults) — test font fallback in a real interactive kitty instance.
 
-### DISPLAY=:0 for X11 Apps
+### X11 Apps & `$DISPLAY` (xwayland-satellite)
 
-Minimal Wayland compositors like Niri do not set `DISPLAY`. Some X11 apps (including pcoip-client via XWayland) need this variable to find the XWayland display.
+Niri ≥ 25.08 integrates xwayland-satellite automatically: it creates the X11 sockets, **exports `$DISPLAY` itself**, and spawns `xwayland-satellite` on demand when an X11 client connects (restarting it if it dies). Requirements: `xwayland-satellite` ≥ 0.7 installed (Arch extra ships 0.8.x).
 
-Create `~/.config/environment.d/display.conf`:
-
-```
-DISPLAY=:0
-```
-
-And add to `~/.bashrc`:
-
-```bash
-export DISPLAY=:0
-```
-
-> **Note:** `environment.d` files use `KEY=VALUE` syntax and require **absolute paths**. They are read by systemd user services and portals on login.
+> **Do NOT set `DISPLAY` manually.** The niri wiki explicitly says to remove any manual `$DISPLAY` configuration. If you followed an older version of this guide: delete `~/.config/environment.d/display.conf` and the `export DISPLAY=:0` line in `~/.bashrc` — they conflict with the built-in integration.
+>
+> Check what niri picked: `echo $DISPLAY` in a terminal spawned by niri. Optional knob in the niri config: `xwayland-satellite { path "…" }` (or `xwayland-satellite { off }` to disable XWayland entirely).
 
 #### Root X11 Apps (pkexec) — "cannot open display: :0"
 
-Setting `DISPLAY=:0` alone is **not enough** for X11 apps that re-exec as **root via pkexec** (GParted, grub-customizer, etc.). The root process gets `Authorization required, but no authorization protocol specified` / `Gtk-WARNING: cannot open display: :0`, because xwayland-satellite's X server access control only allows the session user (`SI:localuser:<user>`).
+Even with `$DISPLAY` set (niri sets it — see above), X11 apps that re-exec as **root via pkexec** (GParted, grub-customizer, etc.) still fail: the root process gets `Authorization required, but no authorization protocol specified` / `Gtk-WARNING: cannot open display: :0`, because xwayland-satellite's X server access control only allows the session user (`SI:localuser:<user>`).
 
 ```bash
 # Install xhost — required for the SI:localuser grant used by root-launching apps
@@ -1715,7 +1760,7 @@ sudo pacman -S --noconfirm --needed xorg-xhost
 
 > **Alternative path — only if you chose DMS over Noctalia.** Skip this entire section otherwise.
 
-[DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell) (DMS) is a **Quickshell + Go** desktop shell — the Material-3-styled alternative to Noctalia's native C++ rewrite. It replaces bar, launcher (spotlight), notifications, control center, lock screen + idle, clipboard, wallpaper, and **night mode** (built-in gamma/color-temperature) — all verified from DMS source v1.5.3.
+[Dux Shell](https://github.com/duxlabs-dev/dux-shell) (DMS — formerly DankMaterialShell) is a **Quickshell-based** desktop shell — the Material-3-styled alternative to Noctalia's native C++ rewrite. It replaces bar, launcher (spotlight), notifications, control center, lock screen + idle, clipboard, wallpaper, and **night mode** (built-in gamma/color-temperature).
 
 ### Niri Config Integration
 
@@ -1723,28 +1768,31 @@ DMS ships niri-ready config fragments. Include them at the end of `~/.config/nir
 
 ```bash
 mkdir -p ~/.config/niri/dms
-touch ~/.config/niri/dms/{colors,layout,alttab}.kdl
+touch ~/.config/niri/dms/{colors,layout,alttab,outputs,windowrules}.kdl
 # ⚠️ Do NOT touch binds.kdl empty — see "Keybinds" below. It must contain DMS's default binds.
 ```
 
 ```kdl
 // ~/.config/niri/config.kdl — append at the end
-// DMS managed fragments: colors (theme), layout (gaps/radius), alttab (switcher), binds (DMS IPC)
+// DMS managed fragments: colors (theme), layout (gaps/radius), alttab (switcher),
+// outputs, windowrules, binds (DMS IPC)
 include "dms/colors.kdl"
 include "dms/layout.kdl"
 include "dms/alttab.kdl"
+include "dms/outputs.kdl"
+include "dms/windowrules.kdl"
 include "dms/binds.kdl"
 ```
 
 > **Files must exist before the include lines** — niri fails to parse a config that includes a missing file. If a fragment is not wanted, delete its `include` line instead of leaving a dangling file.
 >
-> **⚠️ `dms/binds.kdl` must contain DMS's default binds** — do NOT create it empty with `touch` (that silently disables all DMS default keybinds: window management, workspace switching, media keys, screenshots, etc. — verified on pop_arch 2026-08-19: only guide-added binds worked, all 120+ DMS defaults were gone). DMS creates/updates this file when you open **Settings → Keybinds** (`dms ipc call settings focusOrToggle`) and save, but the file must already exist for niri to parse the include. To populate it from scratch, fetch the canonical default binds:
+> **⚠️ `dms/binds.kdl` must contain DMS's default binds** — do NOT create it empty with `touch` (that silently disables all DMS default keybinds: window management, workspace switching, media keys, screenshots, etc. — verified on pop_arch 2026-08-19: only guide-added binds worked, all 120+ DMS defaults were gone). Populate it from Dux itself instead of a hand-fetched URL (the old AvengeMedia raw link is dead):
 >
 > ```bash
-> curl -sL https://raw.githubusercontent.com/AvengeMedia/DankMaterialShell/master/core/internal/config/embedded/niri-binds.kdl \
->   | sed 's/{{TERMINAL_COMMAND}}/ghostty/; s/"processlist" "focusOrToggle"/"mux" "toggle"/' \
->   > ~/.config/niri/dms/binds.kdl
+> dms setup binds        # writes ~/.config/niri/dms/binds.kdl with Dux's default binds
 > ```
+>
+> (For a full non-interactive regeneration of every fragment: `dms setup headless --compositor niri --terminal ghostty`.)
 >
 > Then verify with `dms keybinds show niri` — expect ~140 binds with `source: dms-default`, and your custom binds as `source: config`. `niri validate` must pass.
 
@@ -1821,7 +1869,7 @@ DMS default keybinds you get for free (not exhaustive — verify with `dms keybi
 | <kbd>Mod</kbd> + <kbd>Space</kbd> | Spotlight launcher |
 | <kbd>Alt</kbd> + <kbd>Space</kbd> | Spotlight bar |
 | <kbd>Mod</kbd> + <kbd>V</kbd> | Clipboard manager |
-| <kbd>Mod</kbd> + <kbd>M</kbd> | Task manager (`mux toggle`) |
+| <kbd>Mod</kbd> + <kbd>M</kbd> | Task manager (`processlist focusOrToggle`) |
 | <kbd>Super</kbd> + <kbd>X</kbd> | Power menu |
 | <kbd>Mod</kbd> + <kbd>Comma</kbd> | Settings |
 | <kbd>Mod</kbd> + <kbd>Y</kbd> | Browse wallpapers (`dash toggle wallpaper`) |
@@ -1869,7 +1917,7 @@ binds {
 ```
 
 ```bash
-dms ipc call night temperature 3500      # set color temperature (Kelvin)
+dms ipc call night setTargetTemp 3500      # set color temperature (Kelvin)
 dms ipc call night automation location   # auto schedule via suncalc (or "time")
 dms ipc call night schedule 20:00 06:00  # manual time-based schedule
 ```
@@ -1885,7 +1933,7 @@ DMS themes its own Qt UI + GTK apps via matugen with the `gtk3` platform theme. 
 yay -S --noconfirm qt6ct-kde
 ```
 
-**1. Point qt6ct at the matugen-generated KDE scheme.** DMS already generates one (`matugenTemplateKcolorscheme: true` in Settings → `~/.config/DankMaterialShell/settings.json` → output `~/.local/share/color-schemes/DankMatugen{.colors,Light.colors,Dark.colors}`). Pick the variant matching your DMS theme mode (dark → `DankMatugenDark.colors`):
+**1. Point qt6ct at the matugen-generated KDE scheme.** DMS already generates one (`matugenTemplateKcolorscheme: true` in Settings → `~/.config/dms/settings.json` → output `~/.local/share/color-schemes/DankMatugen{.colors,Light.colors,Dark.colors}`). Pick the variant matching your DMS theme mode (dark → `DankMatugenDark.colors`):
 
 ```ini
 # ~/.config/qt6ct/qt6ct.conf
@@ -1903,18 +1951,18 @@ QT_QPA_PLATFORMTHEME "qt6ct"
 QT_QPA_PLATFORMTHEME_QT6 "qt6ct"
 ```
 
-**3. Enable DMS Qt theming.** Settings → toggle **Qt Theming** (`qtThemingEnabled: true` in `~/.config/DankMaterialShell/settings.json`). DMS's `scripts/qt.sh` writes the qt6ct config when it detects `/usr/bin/qt6ct` on PATH.
+**3. Enable DMS Qt theming.** Settings → toggle **Qt Theming** (`qtThemingEnabled: true` in `~/.config/dms/settings.json`). DMS's `scripts/qt.sh` writes the qt6ct config when it detects `/usr/bin/qt6ct` on PATH.
 
 **Verify:** relaunch Dolphin — palette should match the active matugen scheme (cyan accent on flexoki dark). Note the `kdeglobals` `ColorScheme` is cosmetic-only here; `qt6ct-kde` reads the `.colors` file directly.
 
 ### Troubleshooting (DMS)
 
-- **Shell won't start** — run `dms run` in a terminal and read the error. DMS needs `quickshell` (pulled by `dms-shell`); the tagged `quickshell` release works (unlike Caelestia which needs `quickshell-git`).
+- **Shell won't start** — run `dms run` in a terminal and read the error. Dux 2.2 uses `dux-qt-runtime` (its own Quickshell fork, pulled by `dux-shell`) — the old `quickshell` package is no longer needed (unlike Caelestia which still needs `quickshell-git`).
 - **Missing fonts / icons** — DMS needs a Material Symbols icon font plus a Nerd Font; both are in the step 3b install (`ttf-material-symbols-variable` + `ttf-jetbrains-mono-nerd`). If icons still render as boxes after install, run `fc-cache -f`.
 - **IPC returns "not running"** — `dms ipc` only works while the shell is up; ensure `spawn-at-startup "dms" "run"` fired (check with `pgrep -x dms`).
-- **Customizing** — DMS keeps config under `~/.config/DankMaterialShell/`; the settings UI is `dms ipc call settings focusOrToggle`.
+- **Customizing** — DMS keeps config under `~/.config/dms/`; the settings UI is `dms ipc call settings focusOrToggle`.
 - **Default keybinds missing (only custom binds work)** — `dms/binds.kdl` was created empty (e.g. `touch`ed) so DMS defaults never loaded. Populate it from the canonical source (see [Niri Config Integration](#niri-config-integration)) and verify with `dms keybinds show niri` (expect ~140 binds, `source: dms-default`).
-- **`dms greeter install` fails over SSH with "a terminal is required"** — the installer's internal sudo needs a TTY. Replicate its steps manually with `SUDO_ASKPASS` (see the [greeter choice](#login-manager-greeter-choice) section): `usermod -aG greeter <user>`, write `/etc/greetd/config.toml` (`command = "dms-greeter --command niri"`, `user = "greeter"`), `systemctl enable greetd`, `systemctl disable sddm`, then `dms greeter sync` (as user, NOT root) to initialize `/var/cache/dms-greeter` + theme symlinks.
+- **`dms-greeter install` fails over SSH with "a terminal is required"** — the installer's internal sudo needs a TTY. Replicate its steps manually with `SUDO_ASKPASS` (see the [greeter choice](#login-manager-greeter-choice) section): `usermod -aG greeter <user>`, write `/etc/greetd/config.toml` (`command = "dms-greeter --command niri"`, `user = "greeter"`), `systemctl enable greetd`, `systemctl disable sddm`, then `dms-greeter sync` (as user, NOT root) to initialize `/var/cache/dms-greeter` + theme symlinks.
 - **faillock lock loop — sudo fails even with the correct password, greeter login bounces** (2026-08-19, verified on pop_arch): `sudo -A`/askpass is broken over SSH — journal shows `pam_unix(sudo:auth): conversation failed`; the askpass password never reaches `pam_unix`, so sudo fails 3× regardless of correctness. A background `yay --sudoloop --sudoflags "-A"` compounds this by failing repeatedly → 3 failures → `pam_faillock` locks the account → the greeter login also fails (system-auth is shared, `unlock_time=600`) → more failures extend the lock. **Fix:** never use `-A` on this machine — `echo "<password>" | sudo -S <cmd>`; never `yay --sudoloop -A` (build with plain `yay`, install via `sudo -S pacman -U`). If locked, reset via root `su` (pam.d/su has no faillock chain): `su -c "faillock --reset --user <user>"`, or delete the tally: `su -c "rm -f /run/faillock/<user>"`.
 
 ---
@@ -1927,7 +1975,7 @@ If you want to remove Niri + Noctalia and go back to Plasma-only:
 ```bash
 # Remove packages
 sudo pacman -Rns --noconfirm niri
-yay -Rns --noconfirm noctalia-git
+sudo pacman -Rns --noconfirm noctalia
 
 # Remove session file
 sudo rm /usr/share/wayland-sessions/niri-noctalia.desktop
@@ -1951,14 +1999,14 @@ systemctl status greetd sddm 2>/dev/null | grep -E "●|Active"
 **If you used the DMS (secondary) path instead of Noctalia:**
 
 ```bash
-# Remove DMS shell (dms-shell-niri pulls dms-shell + dgop + quickshell)
-sudo pacman -Rns --noconfirm dms-shell-niri dms-shell dgop
+# Remove Dux Shell (dux-shell pulls dux-qt-runtime; remove dux-gop too if you installed it)
+sudo pacman -Rns --noconfirm dux-shell dux-gop 2>/dev/null || sudo pacman -Rns --noconfirm dux-shell
 
-# If you used DankGreeter (Option A), restore the previous display manager first
-dms greeter uninstall   # restores previous DM (e.g. sddm or plasmalogin)
+# If you used Dux Greeter (Option A), restore the previous display manager first
+dms-greeter uninstall   # restores previous DM (e.g. sddm or plasmalogin)
 
 # Remove DMS config + niri dms fragments
-rm -rf ~/.config/DankMaterialShell
+rm -rf ~/.config/dms
 rm -rf ~/.config/niri/dms
 rm -rf ~/.local/state/dms
 rm -rf ~/.cache/dms
@@ -1966,8 +2014,8 @@ rm -rf ~/.cache/dms
 
 ---
 
-*Noctalia v5 is beta — expect occasional updates. Keep packages up to date: `yay -Syu noctalia-git`.*
-*Docs: https://docs.noctalia.dev/v5/* 🏔️🪽
+*Noctalia v5 is stable (5.x, official extra repo) — keep packages up to date: `sudo pacman -Syu`.*
+*Docs: https://docs.noctalia.dev/noctalia/* 🏔️🪽
 *Arch Wiki: https://wiki.archlinux.org/title/Niri*
 
 ---
@@ -1980,12 +2028,12 @@ rm -rf ~/.cache/dms
 |----------|-----|
 | Niri Wiki | <https://niri-wm.github.io/niri/> |
 | Niri GitHub | <https://github.com/niri-wm/niri> |
-| Noctalia v5 Docs | <https://docs.noctalia.dev/v5/> |
+| Noctalia v5 Docs | <https://docs.noctalia.dev/noctalia/> |
 | Noctalia v4 Docs | <https://docs.noctalia.dev/v4/> |
 | Noctalia GitHub | <https://github.com/noctalia-dev/noctalia> |
 | Noctalia Discord | <https://discord.noctalia.dev> |
-| DMS Docs | <https://danklinux.com/docs/> |
-| DMS GitHub | <https://github.com/AvengeMedia/DankMaterialShell> |
+| DMS Docs | <https://duxlabs.dev/docs/> |
+| DMS GitHub | <https://github.com/duxlabs-dev/dux-shell> |
 
 ### Arch Wiki
 

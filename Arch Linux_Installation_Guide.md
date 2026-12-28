@@ -405,8 +405,12 @@ done
 #    pacman, which warns "unknown key '%INSTALLED_DB%'" on every yay/pacman -Qi
 #    (the %INSTALLED_DB% field is CachyOS-only package metadata the vanilla
 #    libalpm doesn't recognize).
+#    Official per-tier layout: each tier = 3 sections (e.g. cachyos-v3,
+#    cachyos-core-v3, cachyos-extra-v3) all including the SAME tier mirrorlist
+#    + the base [cachyos] section. All tiers are listed here; pacman's
+#    "Architecture = auto" picks the best tier your CPU supports.
 sudo sed -i '/^\[core\]/i \
-[cachyos]\nInclude = /etc/pacman.d/cachyos-mirrorlist\n[cachyos-v3]\nInclude = /etc/pacman.d/cachyos-v3-mirrorlist\n[cachyos-v4]\nInclude = /etc/pacman.d/cachyos-v4-mirrorlist\n' /etc/pacman.conf
+[cachyos-v3]\nInclude = /etc/pacman.d/cachyos-v3-mirrorlist\n[cachyos-core-v3]\nInclude = /etc/pacman.d/cachyos-v3-mirrorlist\n[cachyos-extra-v3]\nInclude = /etc/pacman.d/cachyos-v3-mirrorlist\n[cachyos-v4]\nInclude = /etc/pacman.d/cachyos-v4-mirrorlist\n[cachyos-core-v4]\nInclude = /etc/pacman.d/cachyos-v4-mirrorlist\n[cachyos-extra-v4]\nInclude = /etc/pacman.d/cachyos-v4-mirrorlist\n[cachyos]\nInclude = /etc/pacman.d/cachyos-mirrorlist\n' /etc/pacman.conf
 
 # Verify the repos landed ABOVE [core]:
 grep -nE '^\[(core|cachyos)' /etc/pacman.conf
@@ -545,11 +549,13 @@ done
 arch-chroot /mnt
 ```
 
+> **Newer option:** `arch-chroot -S /mnt` (arch-install-scripts ≥ 32, now the Arch wiki default) runs the chroot as a transient systemd unit — cleaner session handling. Plain `arch-chroot /mnt` still works exactly the same for everything in this guide.
+
 ### CachyOS Repos (optional)
 
 > Skip if using Vanilla Arch repos. If you enabled the repos on the live ISO ([§3.0a](#30a-optional-enable-cachyos-repos-live-iso)) you've already done the keyring/mirrorlist/pacman.conf steps — **jump straight to the `cachyos-repo.sh` part below** (it also installs the forked pacman + reinstall). For the vanilla-first route, this whole block adds the repos from scratch.
 >
-> **Note — the script also installs CachyOS's forked pacman** (`INSTALLED_FROM` tracking + auto arch detection). It's optional: vanilla Arch pacman works fine with the repos. To skip the fork, don't use the script — install just the keyring + mirrorlists by hand and add `cachyos-v3`/`cachyos-v4` to `/etc/pacman.conf` **above `[core]`** (the old §3.1 block in git history is exactly this, but it appends at the end — that ordering gives you vanilla Arch pacman, which warns on the CachyOS-only `%INSTALLED_DB%` field; placing the repos above `[core]` is what gets you the forked pacman instead).
+> **Note — the script also installs CachyOS's forked pacman** (`INSTALLED_FROM` tracking + auto arch detection). It's optional: vanilla Arch pacman works fine with the repos. To skip the fork, don't use the script — install just the keyring + mirrorlists by hand and add the tier sections (e.g. `cachyos-v3`, `cachyos-core-v3`, `cachyos-extra-v3` … plus base `[cachyos]`) to `/etc/pacman.conf` **above `[core]`** (the old §3.1 block in git history is exactly this, but it appends at the end — that ordering gives you vanilla Arch pacman, which warns on the CachyOS-only `%INSTALLED_DB%` field; placing the repos above `[core]` is what gets you the forked pacman instead).
 
 ```bash
 # Trust the CachyOS signing key FIRST — without --lsign-key, pacman rejects the
@@ -657,7 +663,7 @@ EDITOR=vim visudo
 perl -pi -e '
   s/^MODULES=\(\)/MODULES=(btrfs)/;
   s/^BINARIES=\(\)/BINARIES=(\/usr\/bin\/btrfs)/;
-  s/^HOOKS=\(.*\)$/HOOKS=(base udev autodetect microcode modconf kms keyboard keymap consolefont block encrypt filesystems resume fsck)/;
+  s/^HOOKS=\(.*\)$/HOOKS=(base udev autodetect microcode modconf kms keyboard keymap consolefont block filesystems resume fsck)/;
 ' /etc/mkinitcpio.conf
 
 mkinitcpio -P
@@ -670,8 +676,8 @@ mkinitcpio -P
 > - `microcode` — applies CPU microcode before kernel init
 > - `modconf` — loads modules from modprobe.d config
 > - `kms` — early KMS (kernel mode setting) for flicker-free boot
-> - `keyboard keymap consolefont` — early keyboard + font support (needed for LUKS passphrase prompts)
-> - `block encrypt` — block device + encryption support
+> - `keyboard keymap consolefont` — early keyboard + font support (keyboard input at the pre-mount stage)
+> - `block` — block device support
 > - `filesystems` — mounts root (includes Btrfs detection)
 > - `resume` — hibernation resume from swap
 > - `fsck` — filesystem check
@@ -713,6 +719,18 @@ resume_offset="$(btrfs inspect-internal map-swapfile -r /swap/swapfile)"
 ```
 
 > **Kernel parameters (shared core):** both bootloaders pass the same base tuning on the command line — `loglevel=3` (quiet boot), `resume=UUID=${resume_uuid} resume_offset=${resume_offset}` (hibernation from the swap **file**), `zswap.enabled=1 zswap.compressor=lz4 zswap.max_pool_percent=50 zswap.zpool=zsmalloc` (compressed RAM swap cache), `${ucode_img}_iommu=on iommu=pt` (GPU passthrough / IOMMU). GRUB gets these via `GRUB_CMDLINE_LINUX_DEFAULT`; Limine inlines them in each `limine.conf` entry. The one real difference — **root specification** — is handled per-bootloader below: GRUB omits `root=` (its `search` hook finds `/` automatically), while Limine must declare `root=UUID=${root_uuid} rootflags=subvol=@ rootfstype=btrfs rw`.
+
+Re-enable the fallback initramfs for every installed kernel. mkinitcpio ≥40 ships `PRESETS=('default')` only — the fallback image is no longer built by default, which would leave the Limine `-fallback.img` entry in §5.3 pointing at a file that never gets created (GRUB picks the extra image up automatically):
+
+```bash
+for p in /etc/mkinitcpio.d/*.preset; do
+  sed -i "s/^PRESETS=('default')$/PRESETS=('default' 'fallback')/" "$p"
+  sed -i 's/^#\(fallback_image=\)/\1/; s/^#\(fallback_options=\)/\1/' "$p"
+done
+
+# Verify:
+grep -H "PRESETS\|fallback_image" /etc/mkinitcpio.d/*.preset
+```
 
 Add the zswap compression modules to the initramfs so they're available immediately at boot (identical for both):
 
@@ -1001,7 +1019,7 @@ echo "Detected GPU: ${gpu_vendor:-unknown}"
 
 **NVIDIA (if detected):**
 
-`nvidia-open-dkms` is the open-source kernel module (610.x+). It works with all kernels including linux-zen and linux-cachyos because it builds against your running kernel via DKMS. This whole block runs only when NVIDIA was detected:
+`nvidia-open-dkms` is the open-source kernel module (620.x, current 620.85.02). It works with all kernels including linux-zen and linux-cachyos because it builds against your running kernel via DKMS. This whole block runs only when NVIDIA was detected:
 
 ```bash
 if [ "$gpu_vendor" = "nvidia" ]; then
@@ -1109,9 +1127,11 @@ fi
 Snapper manages Btrfs snapshots — point-in-time copies of your subvolumes. Combined with `snap-pac` (automatic pre/post snapshots on every `pacman` transaction) and `grub-btrfs` (boot into snapshots from GRUB), you get a safety net for system updates:
 
 ```bash
-# Install
-sudo pacman -S --noconfirm --needed snapper btrfs-assistant
-yay -S --noconfirm --needed grub-btrfs snap-pac snap-pac-grub snapper-gui-git  # 🔒
+# Install — grub-btrfs + snap-pac ship in [extra] now (no AUR needed)
+sudo pacman -S --noconfirm --needed snapper btrfs-assistant grub-btrfs snap-pac
+
+# 🔒 AUR — review PKGBUILD before installing
+yay -S --noconfirm --needed snap-pac-grub snapper-gui-git
 ```
 
 Create configs — one per subvolume you want to snapshot:
@@ -1412,4 +1432,4 @@ Huge thanks to the authors/maintainers of these resources:
 - [Limine](https://github.com/limine-bootloader/limine)
 - [CachyOS](https://cachyos.org/)
 
-*Last updated: July 2026*
+*Last updated: December 2026*

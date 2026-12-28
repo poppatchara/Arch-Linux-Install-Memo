@@ -121,6 +121,7 @@ systemctl --user add-wants hyprland-session.target dms
 ```
 
 > **On Hyprland 0.55/0.56** you still need the manual unit `~/.config/systemd/user/hyprland-session.target` (don't create it on 0.57 — it would shadow the packaged unit):
+>
 > ```ini
 > [Unit]
 > Description=Hyprland Session Target
@@ -129,6 +130,7 @@ systemctl --user add-wants hyprland-session.target dms
 > After=graphical-session-pre.target
 > PropagatesStopTo=graphical-session.target
 > ```
+>
 > plus `hl.exec_cmd("systemctl --user start hyprland-session.target")` in the `hyprland.start` hook.
 >
 > **If you use `dms-greeter`** (Dux Greeter), seat management, D-Bus initialization, and runtime dirs are handled automatically — skip the manual steps above. See §9.

@@ -9,11 +9,11 @@ Installing Niri (scrollable-tiling Wayland compositor) with Noctalia v5 (default
 ## 📖 Table of Contents
 
 1. [Overview](#overview)
-2. [Quick Reference — Keybinds & Usage](#quick-reference-keybinds-usage)
+2. [Quick Reference — Keybinds & Usage](#quick-reference--keybinds--usage)
 3. [Installation](#installation)
 4. [Niri Configuration](#niri-configuration)
 5. [Session File for SDDM](#session-file-for-sddm)
-6. [Post-Install & Tweaks](#post-install-tweaks)
+6. [Post-Install & Tweaks](#post-install--tweaks)
 7. [Complete DE Experience](#complete-de-experience)
 8. [KDE Integration](#kde-integration)
 9. [Login Manager (greeter choice)](#login-manager-greeter-choice)
@@ -119,7 +119,7 @@ Installing Niri (scrollable-tiling Wayland compositor) with Noctalia v5 (default
 | <kbd>Mod</kbd> + <kbd>Y</kbd> | `dms ipc call dash toggle wallpaper` (wallpaper browser — `dankdash` deprecated in v1.5.3) |
 | <kbd>Mod</kbd> + <kbd>Shift</kbd> + <kbd>/</kbd> | Hotkey overlay / keybind cheatsheet (DMS default) |
 | <kbd>Mod</kbd> + <kbd>O</kbd> / <kbd>Mod</kbd> + <kbd>Tab</kbd> | Toggle overview (DMS default) |
-| <kbd>Mod</kbd> + <kbd>P</kbd> | `dms ipc call wallpaper set <path>` (set wallpaper — see [Wallpaper & Layer Rules](#wallpaper-layer-rules)) |
+| <kbd>Mod</kbd> + <kbd>P</kbd> | `dms ipc call wallpaper set <path>` (set wallpaper — see [Wallpaper & Layer Rules](#wallpaper--layer-rules)) |
 | <kbd>XF86AudioRaiseVolume</kbd> | `dms ipc call audio increment 3` |
 | <kbd>XF86AudioLowerVolume</kbd> | `dms ipc call audio decrement 3` |
 | <kbd>XF86AudioMute</kbd> | `dms ipc call audio mute` |

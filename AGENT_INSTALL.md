@@ -13,7 +13,7 @@ How an AI agent (Hermes, Claude Code, Codex, …) drives a complete Arch install
 
 Paste this into the agent (fill in the placeholders):
 
-```
+```text
 You are installing Arch Linux on a remote machine over SSH, following the repo at <repo path>.
 Read AGENT_INSTALL.md and follow it exactly.
 

@@ -48,7 +48,7 @@ Not the best way. Just the way the owner likes it.
    - Sensitive values (API keys, tokens) must be placeholders only — never real secrets.
 5. **Markdown**: must pass `.markdownlint.json` rules (MD033 allows `details`, `summary`, `br`).
    Run `markdownlint-cli2 "**/*.md"` if available.
-6. **Sections**: the guide uses `§` numbering (`§0` … `§8`). Keep new content in the right section;
+6. **Sections**: the guide uses `§` numbering (`§0` … `§10`). Keep new content in the right section;
    companion files get their own top-level heading matching the pattern of existing companions.
 
 ## Workflow

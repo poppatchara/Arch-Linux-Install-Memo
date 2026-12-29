@@ -86,12 +86,12 @@ Tick these off as you go — GitHub and most Markdown editors render them as che
 
 Choose ONE per row (multiple kernels OK). Each choice maps to the section where it takes effect.
 
-| # | Decision | A | B | C | D | § |
-|---|----------|------|---|---|---|---|
-| 1 | **Kernel** | `linux-zen` | `linux-cachyos` *(only via §3.0a, up front — no post-chroot swap)* | `linux` / `linux-lts` | | §3 |
-| 2 | **Repos** | Vanilla Arch | CachyOS repos *(packages only — kernels must be chosen up front)* | | | §3.0a (live ISO) or CachyOS Repos (post-chroot) |
-| 3 | **Desktop** | KDE Plasma | Niri + Noctalia | Hyprland + Noctalia *(scrolling or tiling — see §9)* | Umbriel + Noctalia *(full Noctalia environment — see §9)* | §9 |
-| 4 | **Bootloader** | GRUB | Limine | | | §1,§2,§5 |
+| # | Decision | A | B | C | D | E | § |
+|---|----------|------|---|---|---|---|---|
+| 1 | **Kernel** | `linux-zen` | `linux-cachyos` *(only via §3.0a, up front — no post-chroot swap)* | `linux` / `linux-lts` | | | §3 |
+| 2 | **Repos** | Vanilla Arch | CachyOS repos *(packages only — kernels must be chosen up front)* | | | | §3.0a (live ISO) or CachyOS Repos (post-chroot) |
+| 3 | **Desktop** | KDE Plasma | Niri + Noctalia | Hyprland + Noctalia *(scrolling or tiling — see §9)* | Hyprland + DMS 🎨 | Umbriel + Noctalia *(full Noctalia environment — see §9)* | §9 |
+| 4 | **Bootloader** | GRUB | Limine | | | | §1,§2,§5 |
 
 > **Kernel & repos — mostly independent.** `linux-zen`, `linux`, `linux-lts` work on Vanilla Arch. **Any `linux-cachyos*` kernel requires the CachyOS repos** — none are in the official `[extra]` repo, and a kernel can only be picked up front: enable the repos on the live ISO ([§3.0a](#30a-optional-enable-cachyos-repos-live-iso)) and pacstrap a `linux-cachyos*` kernel directly in §3.1. **CachyOS repos post-chroot** ([CachyOS Repos](#cachyos-repos-optional)) still give you CachyOS-optimized binaries for other packages — there is just no kernel swap.
 
@@ -105,6 +105,7 @@ These are the configurations this guide has been battle-tested with:
 | 🏔️ **Niri Lean** | linux-zen | Vanilla | Niri+Noctalia | GRUB |
 | 🪟 **Hyprland Scrolling** | linux-zen | Vanilla | Hyprland + Noctalia (Scrolling) | GRUB |
 | 🪟 **Hyprland Tiling** | linux-zen | Vanilla | Hyprland + Noctalia (Tiling) | GRUB |
+| 🎨 **Hyprland DMS** | linux-zen | Vanilla | Hyprland + DMS | GRUB |
 | 🪽 **Umbriel Full Noctalia** | linux-zen | Vanilla | Umbriel + Noctalia | GRUB |
 | 🚀 **CachyOS KDE** | linux-cachyos | CachyOS | KDE Plasma | Limine |
 
@@ -561,7 +562,7 @@ done
 > - Editors, git, shell tools — daily driver CLI
 > - `pipewire wireplumber` — modern audio stack (replaces PulseAudio/JACK)
 > - `reflector` — auto-updates pacman mirror list
-
+>
 > ✅ **Verify:** `ls /mnt` — should show `etc/`, `usr/`, `boot/`, `home/` … (the new root). Empty means pacstrap didn't finish — check for errors above.
 
 ### 3.4 Enter chroot
@@ -801,7 +802,7 @@ grub-mkconfig -o /boot/grub/grub.cfg
 ```
 
 > **Dual-boot (optional):** If you have Windows or another OS on the same disk, install `os-prober` and regenerate: `pacman -S --needed os-prober && echo 'GRUB_DISABLE_OS_PROBER=false' >> /etc/default/grub && grub-mkconfig -o /boot/grub/grub.cfg`
-
+>
 > ✅ **Verify:** `grep -c menuentry /boot/grub/grub.cfg` — should list a menuentry per kernel (usually ≥ 2: main + fallback); the file exists at `/boot/grub/grub.cfg`.
 
 ### ▸ 5.3 Limine
@@ -884,7 +885,7 @@ cp -v /boot/initramfs-*.img /boot/limine/
 ```
 
 > ⚠️ **Remember:** After any kernel update, you must re-run the §5.1 prep (which rebuilds initramfs) then re-copy the new initramfs to `/boot/limine/`. The Limine hook above only copies its own EFI binary, not kernel artifacts. Consider `limine-mkinitcpio-hook` (AUR) for automation.
-
+>
 > ✅ **Verify:** `ls /boot/limine/` — expect `vmlinuz-*`, `initramfs-*.img`, `initramfs-*-fallback.img` and `limine.conf`; `grep -c '^/' /boot/limine/limine.conf` counts the boot entries (main + fallback).
 
 ---
@@ -951,7 +952,7 @@ grep '^hosts:' /etc/nsswitch.conf   # verify mdns_minimal is present
 > - `reflector.timer` — weekly mirror list refresh (keeps downloads fast)
 > - `fstrim.timer` — weekly SSD TRIM (maintains performance)
 > - `sshd` — SSH server (we enabled password auth during install; harden in §8.5)
-
+>
 > ✅ **Verify:** `systemctl is-enabled NetworkManager bluetooth iwd reflector.timer sshd fstrim.timer systemd-timesyncd paccache.timer fwupd-refresh.timer power-profiles-daemon avahi-daemon` — every line should say `enabled` (runs fine inside the chroot).
 
 ### 6.3 AUR Helper (yay or paru)
@@ -1389,7 +1390,7 @@ sudo pacman -Scc
 
 > 📌 **Moved after the first reboot.** You're at a bare TTY after §7 — install your desktop here (no GUI yet). When done, reboot again to reach the graphical login screen, then continue to [§10](#10--flatpak--gui-apps).
 
-> ⚠️ **Pick ONE path.** KDE is all-in-one — install it and stop. Niri needs a shell — install Niri then Noctalia (DMS is the secondary shell alternative, see the Niri guide). Hyprland needs a shell — install Hyprland then Noctalia (choose Scrolling or Tiling, not both). **Umbriel** is the full Noctalia environment — its own compositor + Noctalia shell + Luciole file manager (see `Umbriel_Noctalia.md`). Do not mix KDE, Niri, Hyprland, and Umbriel.
+> ⚠️ **Pick ONE path.** KDE is all-in-one — install it and stop. Niri needs a shell — install Niri then Noctalia (DMS is the secondary shell alternative, see the Niri guide). Hyprland needs a shell — install Hyprland then Noctalia (choose Scrolling or Tiling, not both — or use Dux Shell (DMS) instead of Noctalia: `Hyprland_DMS.md`). **Umbriel** is the full Noctalia environment — its own compositor + Noctalia shell + Luciole file manager (see `Umbriel_Noctalia.md`). Do not mix KDE, Niri, Hyprland, and Umbriel.
 
 Each path has a dedicated companion guide with the full install + config. Open the one you picked:
 
@@ -1399,12 +1400,13 @@ Each path has a dedicated companion guide with the full install + config. Open t
 | 🏔️ **Niri + Noctalia** | [`Niri_Noctalia_v5.md`](Niri_Noctalia_v5.md) | Scrollable-tiling compositor + native shell (bar, launcher, dock, notifications, wallpaper) — DMS as secondary shell option | `sddm` + `pixie-sddm-git` |
 | 🪟 **Hyprland + Noctalia (Scrolling)** | [`Hyprland-Scrolling.md`](Hyprland-Scrolling.md) | Tiling compositor with Niri-style scrolling tape + Noctalia shell | `sddm` |
 | 🪟 **Hyprland + Noctalia (Tiling)** | [`Hyprland-Tiling.md`](Hyprland-Tiling.md) | Tiling compositor with classic dwindle/master layout + Noctalia shell | `sddm` |
+| 🎨 **Hyprland + DMS** | [`Hyprland_DMS.md`](Hyprland_DMS.md) | Tiling compositor (dwindle/master) + Dux Shell (DMS) — Material 3 shell, matugen theming | `sddm` *(or Dux Greeter)* |
 | 🪽 **Umbriel + Noctalia** | [`Umbriel_Noctalia.md`](Umbriel_Noctalia.md) | **Full Noctalia environment** — Umbriel compositor (scrolling/dwindle/master/stacking) + Noctalia shell + Luciole file manager | `greetd` + Noctalia Greeter *(or `sddm`)* |
 | 💀 **Niri alone** | N/A — hand-pick every component (waybar, fuzzel, swaybg…) | Bare compositor — no bar, no launcher, no wallpaper | none (start from TTY) |
 
 KDE Plasma is the mainstream choice: everything works out of the box, familiar desktop metaphor, KDE apps integrate perfectly. Niri + Noctalia is leaner: scrollable-tiling workflow, lower resource usage, keyboard-driven, but still has a full shell. Hyprland + Noctalia is the tinkerer's pick: Lua config with hot-reload, two layout philosophies, and the same native C++ Noctalia shell. Umbriel + Noctalia is the full-Noctalia stack: Noctalia's own compositor + shell + greeter + Luciole file manager — one project, TOML config, no KDE/Qt dependencies.
 
-**No conflict between paths:** each uses its own login manager — KDE → `plasmalogin` (default) or SDDM + pixie (optional, see `KDE_Plasma.md`), Niri + Hyprland → `sddm` (with the `pixie` theme), Umbriel → `greetd` + Noctalia Greeter (or SDDM — see `Umbriel_Noctalia.md`). Enable exactly one. The KDE packages referenced in the guides (`plasma-integration`, `kded`, `dolphin`) are libraries/apps for KDE apps *on* a compositor — they don't pull the Plasma desktop.
+**No conflict between paths:** each uses its own login manager — KDE → `plasmalogin` (default) or SDDM + pixie (optional, see `KDE_Plasma.md`), Niri + Hyprland → `sddm` (with the `pixie` theme; the Hyprland + DMS path may use `sddm` or Dux Greeter — see `Hyprland_DMS.md`), Umbriel → `greetd` + Noctalia Greeter (or SDDM — see `Umbriel_Noctalia.md`). Enable exactly one. The KDE packages referenced in the guides (`plasma-integration`, `kded`, `dolphin`) are libraries/apps for KDE apps *on* a compositor — they don't pull the Plasma desktop.
 
 ### ▸ Secret Storage (all paths)
 

@@ -1,7 +1,7 @@
 # KDE Plasma Theming (Optional)
 
 > 🧭 **Nav:** [← KDE Plasma](KDE_Plasma.md) · [Index](README.md) · [Niri + Noctalia →](Niri_Noctalia_v5.md)
-
+>
 > This section was extracted from the main installation guide.
 > Only apply if using KDE Plasma — skip for Niri + Noctalia setups.
 

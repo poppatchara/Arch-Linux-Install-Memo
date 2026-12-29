@@ -1,8 +1,8 @@
 # KDE Plasma 🖥️
 
-> 🧭 **Nav:** [← Arch Linux Installation Guide](Arch Linux_Installation_Guide.md) · [Index](README.md) · [KDE Theming →](KDE_Theming.md)
-
-> Companion guide for the main installation guide's **KDE Plasma** path (§7).
+> 🧭 **Nav:** [← Arch Linux Installation Guide](Arch%20Linux_Installation_Guide.md) · [Index](README.md) · [KDE Theming →](KDE_Theming.md)
+>
+> Companion guide for the main installation guide's **KDE Plasma** path (§9).
 > Pick ONE desktop path — KDE, Niri + Noctalia, or Hyprland + Caelestia. Do not mix.
 
 ## Overview
